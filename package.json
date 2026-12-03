@@ -1,0 +1,18 @@
+{
+  "name": "claxon-branding-site",
+  "version": "1.0.0",
+  "description": "Claxon Branding — luxury multi-page portfolio site (Express backend + server-rendered frontend)",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
