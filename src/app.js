@@ -34,7 +34,15 @@ export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.jo
   // see every visitor as the proxy's single IP on Render.
   app.set('trust proxy', env.TRUST_PROXY ? parseTrust(env.TRUST_PROXY) : env.RENDER ? 1 : false);
   const siteUrl = (env.SITE_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, '');
-  const ctx = { siteUrl };
+  // CSS/JS URLs carry a content hash (?v=…), so a redeploy can never leave visitors with new HTML and old styles.
+  const assetFiles = ['css/site.css', 'js/site.js', 'js/boot.js'].map((f) => path.join(ROOT, 'public', f));
+  let verKey = '', verVal = '';
+  const assetVersion = () => { // recomputed only when a file's modified time changes
+    const key = assetFiles.map((f) => fs.statSync(f).mtimeMs).join();
+    if (key !== verKey) { verKey = key; verVal = crypto.createHash('sha1').update(Buffer.concat(assetFiles.map((f) => fs.readFileSync(f)))).digest('hex').slice(0, 10); }
+    return verVal;
+  };
+  const ctx = { siteUrl, get ver() { return assetVersion(); } };
   const inboxFile = path.join(dataDir, 'messages.jsonl');
   const inboxMaxBytes = Number(env.INBOX_MAX_BYTES) || 5_000_000;
 
@@ -52,7 +60,8 @@ export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.jo
 
   app.use(express.static(path.join(ROOT, 'public'), {
     maxAge: '7d',
-    setHeaders: (res, p) => { if (/\.(css|js)$/.test(p)) res.set('Cache-Control', 'public, max-age=3600'); },
+    // versioned CSS/JS never change under the same URL, so cache them for a year; unversioned ones must revalidate
+    setHeaders: (res, p) => { if (/\.(css|js)$/.test(p)) res.set('Cache-Control', res.req.query.v ? 'public, max-age=31536000, immutable' : 'no-cache'); },
   }));
 
   // ---- pages ----
@@ -83,7 +92,7 @@ export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.jo
   api.get('/brands/:slug', (req, res) => {
     const b = findBrand(req.params.slug);
     if (!b) return res.status(404).json({ error: 'not_found' });
-    res.json(b);
+    res.json(detail(b));
   });
 
   const WINDOW_MS = 3600e3;
@@ -147,4 +156,6 @@ export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.jo
   app.use((req, res) => page(res, v.notFound(ctx), 404));
   return app;
 }
-const summary = (b) => ({ slug: b.slug, name: b.name, tagline: b.tagline, logo: `/assets/logos/${b.logo}.png`, cover: `/assets/thumbs/${b.images[0].src}`, images: b.images.length });
+const imgUrls = (im) => Object.fromEntries(im.sizes.map((w) => [w, `/assets/img/${im.id}-${w}.webp`]));
+const summary = (b) => ({ slug: b.slug, name: b.name, tagline: b.tagline, sector: b.sector, summary: b.summary, logo: `/assets/logos/${b.logo}.webp`, cover: imgUrls(b.images[0])[640] || Object.values(imgUrls(b.images[0]))[0], images: b.images.length });
+const detail = (b) => ({ ...b, logoUrl: `/assets/logos/${b.logo}.webp`, images: b.images.map((im) => ({ ...im, urls: imgUrls(im) })) });
