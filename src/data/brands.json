@@ -1,0 +1,971 @@
+{
+ "brands": [
+  {
+   "slug": "dear-kozhii",
+   "name": "Dear Kozhii",
+   "logo": "dear-kozhii",
+   "tagline": "Your Happiness is our secret ingredient",
+   "images": [
+    {
+     "src": "m089.jpg",
+     "w": 1600,
+     "h": 1600,
+     "tw": 720,
+     "th": 720
+    },
+    {
+     "src": "m043.jpg",
+     "w": 1600,
+     "h": 893,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m072.jpg",
+     "w": 1600,
+     "h": 1600,
+     "tw": 720,
+     "th": 720
+    },
+    {
+     "src": "m099.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m000.jpg",
+     "w": 1600,
+     "h": 1403,
+     "tw": 720,
+     "th": 631
+    },
+    {
+     "src": "m097.jpg",
+     "w": 1600,
+     "h": 1185,
+     "tw": 720,
+     "th": 533
+    },
+    {
+     "src": "m095.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m105.jpg",
+     "w": 1600,
+     "h": 1100,
+     "tw": 720,
+     "th": 495
+    }
+   ]
+  },
+  {
+   "slug": "cam-brush",
+   "name": "Cam-brush",
+   "logo": "cam-brush",
+   "tagline": "Crafted by lens, Styled by brush",
+   "images": [
+    {
+     "src": "m001.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m069.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m074.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m083.jpg",
+     "w": 1600,
+     "h": 823,
+     "tw": 720,
+     "th": 370
+    },
+    {
+     "src": "m038.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m040.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m050.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m026.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m030.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m035.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m073.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m093.jpg",
+     "w": 1600,
+     "h": 999,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m011.jpg",
+     "w": 1600,
+     "h": 1000,
+     "tw": 720,
+     "th": 450
+    }
+   ]
+  },
+  {
+   "slug": "sanfx",
+   "name": "SANFX",
+   "logo": "sanfx",
+   "tagline": "Build in silence",
+   "images": [
+    {
+     "src": "m051.jpg",
+     "w": 1152,
+     "h": 922,
+     "tw": 720,
+     "th": 576
+    },
+    {
+     "src": "m053.jpg",
+     "w": 1152,
+     "h": 922,
+     "tw": 720,
+     "th": 576
+    },
+    {
+     "src": "m094.jpg",
+     "w": 1376,
+     "h": 768,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m081.jpg",
+     "w": 1152,
+     "h": 922,
+     "tw": 720,
+     "th": 576
+    },
+    {
+     "src": "m002.jpg",
+     "w": 1152,
+     "h": 922,
+     "tw": 720,
+     "th": 576
+    },
+    {
+     "src": "m054.jpg",
+     "w": 1152,
+     "h": 922,
+     "tw": 720,
+     "th": 576
+    }
+   ]
+  },
+  {
+   "slug": "eat-and-happy",
+   "name": "Eat,and Happy",
+   "logo": "eat-and-happy",
+   "tagline": "",
+   "images": [
+    {
+     "src": "m044.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m088.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m076.jpg",
+     "w": 1066,
+     "h": 1600,
+     "tw": 720,
+     "th": 1081
+    },
+    {
+     "src": "m003.jpg",
+     "w": 1600,
+     "h": 856,
+     "tw": 720,
+     "th": 385
+    }
+   ]
+  },
+  {
+   "slug": "hiyara-foods",
+   "name": "Hiyara Foods",
+   "logo": "hiyara-foods",
+   "tagline": "We know your taste",
+   "images": [
+    {
+     "src": "m086.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m071.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m004.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m006.jpg",
+     "w": 640,
+     "h": 1600,
+     "tw": 640,
+     "th": 1600
+    },
+    {
+     "src": "m055.jpg",
+     "w": 1600,
+     "h": 1446,
+     "tw": 720,
+     "th": 651
+    },
+    {
+     "src": "m104.jpg",
+     "w": 1600,
+     "h": 800,
+     "tw": 720,
+     "th": 360
+    }
+   ]
+  },
+  {
+   "slug": "cow-nest",
+   "name": "Cow Nest",
+   "logo": "cow-nest",
+   "tagline": "",
+   "images": [
+    {
+     "src": "m033.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m021.jpg",
+     "w": 1600,
+     "h": 1105,
+     "tw": 720,
+     "th": 497
+    },
+    {
+     "src": "m082.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m042.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m063.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m005.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m010.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m048.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m090.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m080.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m052.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m034.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m041.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m102.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m107.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m031.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m046.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m067.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m017.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m024.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 393
+    },
+    {
+     "src": "m079.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 393
+    },
+    {
+     "src": "m092.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 393
+    },
+    {
+     "src": "m049.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 393
+    }
+   ]
+  },
+  {
+   "slug": "unique-framezz",
+   "name": "Unique Framezz",
+   "logo": "unique-framezz",
+   "tagline": "Capture. Create. Cherish.",
+   "images": [
+    {
+     "src": "m064.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m032.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m015.jpg",
+     "w": 1600,
+     "h": 1022,
+     "tw": 720,
+     "th": 460
+    },
+    {
+     "src": "m023.jpg",
+     "w": 1600,
+     "h": 1022,
+     "tw": 720,
+     "th": 460
+    },
+    {
+     "src": "m056.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m060.jpg",
+     "w": 1600,
+     "h": 892,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m059.jpg",
+     "w": 1600,
+     "h": 893,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m022.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m098.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m007.jpg",
+     "w": 1600,
+     "h": 893,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m008.jpg",
+     "w": 1073,
+     "h": 1600,
+     "tw": 720,
+     "th": 1074
+    },
+    {
+     "src": "m009.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m012.jpg",
+     "w": 893,
+     "h": 1600,
+     "tw": 720,
+     "th": 1290
+    },
+    {
+     "src": "m014.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m027.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m061.jpg",
+     "w": 1600,
+     "h": 1021,
+     "tw": 720,
+     "th": 459
+    },
+    {
+     "src": "m106.jpg",
+     "w": 1600,
+     "h": 1023,
+     "tw": 720,
+     "th": 460
+    }
+   ]
+  },
+  {
+   "slug": "jayaram-caterers",
+   "name": "Jayaram Caterers",
+   "logo": "jayaram-caterers",
+   "tagline": "Crafting celebrations. serving memories.",
+   "images": [
+    {
+     "src": "m096.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m062.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m058.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m013.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m103.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    }
+   ]
+  },
+  {
+   "slug": "dabba-daily-kitchen",
+   "name": "Dabba Daily Kitchen",
+   "logo": "dabba-daily-kitchen",
+   "tagline": "Home feel in every bite",
+   "images": [
+    {
+     "src": "m016.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m065.jpg",
+     "w": 1600,
+     "h": 893,
+     "tw": 720,
+     "th": 402
+    },
+    {
+     "src": "m029.jpg",
+     "w": 1600,
+     "h": 871,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m068.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    },
+    {
+     "src": "m075.jpg",
+     "w": 1600,
+     "h": 872,
+     "tw": 720,
+     "th": 392
+    }
+   ]
+  },
+  {
+   "slug": "fda-fine-dine-academy",
+   "name": "FDA Fine Dine Academy",
+   "logo": "fda-fine-dine-academy",
+   "tagline": "India's Leading Food Business Academy",
+   "images": [
+    {
+     "src": "m087.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m091.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m101.jpg",
+     "w": 1600,
+     "h": 1200,
+     "tw": 720,
+     "th": 540
+    },
+    {
+     "src": "m018.jpg",
+     "w": 1600,
+     "h": 1151,
+     "tw": 720,
+     "th": 518
+    }
+   ]
+  },
+  {
+   "slug": "basil-town",
+   "name": "Basil Town",
+   "logo": "basil-town",
+   "tagline": "",
+   "images": [
+    {
+     "src": "m039.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m019.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m084.jpg",
+     "w": 1600,
+     "h": 1067,
+     "tw": 720,
+     "th": 480
+    }
+   ]
+  },
+  {
+   "slug": "cibo-craft-academy",
+   "name": "Cibo Craft Academy",
+   "logo": "cibo-craft-academy",
+   "tagline": "",
+   "images": [
+    {
+     "src": "m085.jpg",
+     "w": 1600,
+     "h": 1001,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m037.jpg",
+     "w": 1600,
+     "h": 1001,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m078.jpg",
+     "w": 1600,
+     "h": 1001,
+     "tw": 720,
+     "th": 450
+    },
+    {
+     "src": "m020.jpg",
+     "w": 1600,
+     "h": 1001,
+     "tw": 720,
+     "th": 450
+    }
+   ]
+  },
+  {
+   "slug": "trove",
+   "name": "Trove",
+   "logo": "trove",
+   "tagline": "",
+   "images": [
+    {
+     "src": "m036.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m045.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m057.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    },
+    {
+     "src": "m100.jpg",
+     "w": 1600,
+     "h": 1066,
+     "tw": 720,
+     "th": 480
+    }
+   ]
+  },
+  {
+   "slug": "ashwanth-home-foods",
+   "name": "Ashwanth Home Foods",
+   "logo": "ashwanth-home-foods",
+   "tagline": "home foods",
+   "images": [
+    {
+     "src": "m047.jpg",
+     "w": 1600,
+     "h": 1223,
+     "tw": 720,
+     "th": 550
+    },
+    {
+     "src": "m025.jpg",
+     "w": 1368,
+     "h": 1058,
+     "tw": 720,
+     "th": 557
+    }
+   ]
+  }
+ ],
+ "wall": [
+  {
+   "name": "Basil Town",
+   "logo": "basil-town",
+   "slug": "basil-town"
+  },
+  {
+   "name": "Dear Kozhii",
+   "logo": "dear-kozhii",
+   "slug": "dear-kozhii"
+  },
+  {
+   "name": "Eat,and Happy",
+   "logo": "eat-and-happy",
+   "slug": "eat-and-happy"
+  },
+  {
+   "name": "Amiltham's",
+   "logo": "amilthams",
+   "slug": null
+  },
+  {
+   "name": "FD Food",
+   "logo": "fd-food",
+   "slug": null
+  },
+  {
+   "name": "Cow Nest",
+   "logo": "cow-nest",
+   "slug": "cow-nest"
+  },
+  {
+   "name": "SANFX",
+   "logo": "sanfx",
+   "slug": "sanfx"
+  },
+  {
+   "name": "Jayaram Caterers",
+   "logo": "jayaram-caterers",
+   "slug": "jayaram-caterers"
+  },
+  {
+   "name": "Sastha Hospitality Services",
+   "logo": "sastha-hospitality-services",
+   "slug": null
+  },
+  {
+   "name": "Ashwanth Home Foods",
+   "logo": "ashwanth-home-foods",
+   "slug": "ashwanth-home-foods"
+  },
+  {
+   "name": "Busy Mom's Kitchen",
+   "logo": "busy-moms-kitchen",
+   "slug": null
+  },
+  {
+   "name": "Krunch Fiesta",
+   "logo": "krunch-fiesta",
+   "slug": null
+  },
+  {
+   "name": "FDA Fine Dine Academy",
+   "logo": "fda-fine-dine-academy",
+   "slug": "fda-fine-dine-academy"
+  },
+  {
+   "name": "Cibo Craft Academy",
+   "logo": "cibo-craft-academy",
+   "slug": "cibo-craft-academy"
+  },
+  {
+   "name": "Kanchi Thailai Biriyani",
+   "logo": "kanchi-thailai-biriyani",
+   "slug": null
+  },
+  {
+   "name": "Senthur Velan Hospitality Services",
+   "logo": "senthur-velan-hospitality-services",
+   "slug": null
+  },
+  {
+   "name": "Cam-brush",
+   "logo": "cam-brush",
+   "slug": "cam-brush"
+  },
+  {
+   "name": "Dabba Daily Kitchen",
+   "logo": "dabba-daily-kitchen",
+   "slug": "dabba-daily-kitchen"
+  },
+  {
+   "name": "Trove",
+   "logo": "trove",
+   "slug": "trove"
+  },
+  {
+   "name": "Aasan Pharmacy",
+   "logo": "aasan-pharmacy",
+   "slug": null
+  },
+  {
+   "name": "real1ONE",
+   "logo": "real1one",
+   "slug": null
+  },
+  {
+   "name": "Karthik Foods",
+   "logo": "karthik-foods",
+   "slug": null
+  },
+  {
+   "name": "Unique Framezz",
+   "logo": "unique-framezz",
+   "slug": "unique-framezz"
+  },
+  {
+   "name": "Hiyara Foods",
+   "logo": "hiyara-foods",
+   "slug": "hiyara-foods"
+  },
+  {
+   "name": "Indira Construction",
+   "logo": "indira-construction",
+   "slug": null
+  }
+ ]
+}
