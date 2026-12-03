@@ -1,3 +1,5 @@
+> Early notes from a text-only read of the two reference sites. The inspected analysis is `REFERENCE-WEBSITE-ANALYSIS.md`.
+
 # Competitor and market research
 
 **Limitation, stated plainly:** the two reference sites were read as text only (in an earlier session). They were NOT inspected in a browser, so typography, colours, spacing, animation and mobile behaviour are unverified. Screenshots and DOM inspection are still to do. No market-trend claims here are sourced with links; treat the trend notes as opinion, not evidence.

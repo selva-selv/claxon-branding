@@ -1,3 +1,5 @@
+> Superseded by `EXISTING-PROJECT-AUDIT.md` (audit before the redesign). Kept for history.
+
 # Project audit
 
 Audited: `claxon-luxury/` (this repo). Earlier standalone prototype `site/` (static, no backend) is superseded and not included.
