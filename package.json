@@ -4,7 +4,7 @@
   "description": "Claxon Branding — luxury multi-page portfolio site (Express backend + server-rendered frontend)",
   "type": "module",
   "main": "server.js",
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",

@@ -3,22 +3,45 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { BRANDS, WALL, findBrand } from './content.js';
+import { BRANDS, WALL, findBrand, PROJECT_TYPES, BUDGETS, CONTACT_METHODS } from './content.js';
 import * as v from './views.js';
-import { PROJECT_TYPES, BUDGETS, CONTACT_METHODS } from './content.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export function createApp({ dataDir = path.join(ROOT, 'data'), env = process.env } = {}) {
+// Content-Security-Policy: scripts and stylesheets must be files served by this site (no inline <script> or <style>).
+// style-src-attr only allows inline style="..." attributes (hero images, service order); attributes cannot run code.
+const CSP = [
+  "default-src 'self'",
+  "img-src 'self' data:",
+  "style-src 'self' https://fonts.googleapis.com",
+  "style-src-attr 'unsafe-inline'",
+  'font-src https://fonts.gstatic.com',
+  "script-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const parseTrust = (x) => (x === 'true' ? true : x === 'false' ? false : /^\d+$/.test(x) ? Number(x) : x);
+
+export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.join(ROOT, 'data') } = {}) {
   const app = express();
   app.disable('x-powered-by');
-  const siteUrl = (env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  // Behind Render's proxy the visitor's IP arrives in X-Forwarded-For. Trust it only when told to
+  // (Render sets RENDER=true); otherwise it could be spoofed. Without it the rate limiter would
+  // see every visitor as the proxy's single IP on Render.
+  app.set('trust proxy', env.TRUST_PROXY ? parseTrust(env.TRUST_PROXY) : env.RENDER ? 1 : false);
+  const siteUrl = (env.SITE_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, '');
   const ctx = { siteUrl };
+  const inboxFile = path.join(dataDir, 'messages.jsonl');
+  const inboxMaxBytes = Number(env.INBOX_MAX_BYTES) || 5_000_000;
 
   // ---- security headers ----
   app.use((req, res, next) => {
     res.set({
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+      'Content-Security-Policy': CSP,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -63,12 +86,18 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), env = process.env
     res.json(b);
   });
 
-  const hits = new Map(); // ip -> [timestamps]; in-memory limiter (5 enquiries / hour / IP)
+  const WINDOW_MS = 3600e3;
+  const hits = new Map(); // ip -> request times. In-memory limiter: 5 enquiries per hour per IP.
   const limited = (ip) => {
-    const now = Date.now(); const arr = (hits.get(ip) || []).filter((t) => now - t < 3600e3);
+    const now = Date.now(); const arr = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
     if (arr.length >= 5) { hits.set(ip, arr); return true; }
     arr.push(now); hits.set(ip, arr); return false;
   };
+  setInterval(() => { // forget IPs that have been quiet for an hour, so the map cannot grow forever
+    const now = Date.now();
+    for (const [ip, arr] of hits) if (!arr.some((t) => now - t < WINDOW_MS)) hits.delete(ip);
+  }, 600e3).unref();
+
   api.post('/contact', (req, res) => {
     const b = req.body || {};
     const s = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : '');
@@ -86,8 +115,10 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), env = process.env
     if (limited(req.ip)) return res.status(429).json({ error: 'rate_limited' });
     try {
       fs.mkdirSync(dataDir, { recursive: true });
+      // Safety cap so a flood of enquiries cannot fill the disk. The WhatsApp route keeps working.
+      if (fs.existsSync(inboxFile) && fs.statSync(inboxFile).size > inboxMaxBytes) return res.status(503).json({ error: 'inbox_full' });
       const row = { id: crypto.randomUUID(), at: new Date().toISOString(), ...msg };
-      fs.appendFileSync(path.join(dataDir, 'messages.jsonl'), JSON.stringify(row) + '\n');
+      fs.appendFileSync(inboxFile, JSON.stringify(row) + '\n');
       res.status(201).json({ ok: true, id: row.id });
     } catch (e) {
       console.error('contact save failed', e);
@@ -97,18 +128,20 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), env = process.env
 
   api.get('/admin/messages', (req, res) => {
     const token = env.ADMIN_TOKEN;
-    const got = (req.get('authorization') || '').replace(/^Bearer /, '');
-    const ok = token && got.length === token.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(token));
-    if (!ok) return res.status(token ? 401 : 404).json({ error: token ? 'unauthorized' : 'not_found' });
-    const file = path.join(dataDir, 'messages.jsonl');
-    const rows = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+    if (!token) return res.status(404).json({ error: 'not_found' }); // admin route is off unless a token is configured
+    const got = Buffer.from((req.get('authorization') || '').replace(/^Bearer /, ''));
+    const want = Buffer.from(token);
+    if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return res.status(401).json({ error: 'unauthorized' });
+    const rows = fs.existsSync(inboxFile) ? fs.readFileSync(inboxFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
     res.json({ count: rows.length, messages: rows.reverse() });
   });
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
-  app.use((err, req, res, next) => { // bad JSON etc.
-    if (req.path.startsWith('/api')) return res.status(err.status || 400).json({ error: 'bad_request' });
-    console.error(err); page(res, v.notFound(ctx), 500);
+  app.use((err, req, res, next) => { // bad JSON, oversized body, unexpected errors
+    const status = err.status && err.status < 500 ? err.status : 500;
+    if (status === 500) console.error(err);
+    if (req.path.startsWith('/api')) return res.status(status).json({ error: status === 500 ? 'server_error' : 'bad_request' });
+    page(res, v.notFound(ctx), status);
   });
 
   app.use((req, res) => page(res, v.notFound(ctx), 404));

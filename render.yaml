@@ -1,0 +1,15 @@
+# Render Blueprint for Claxon Branding (https://render.com/docs/blueprint-spec)
+services:
+  - type: web
+    name: claxon-branding
+    runtime: node
+    plan: free            # change to a paid plan to avoid free-tier spin-down
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_TOKEN   # Render generates a random value; read it in the dashboard to use /api/admin/messages
+        generateValue: true

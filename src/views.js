@@ -44,11 +44,11 @@ function layout(ctx, { title, desc, path = '/', body, bodyClass = '', image }) {
 ${ctx.static ? '' : html`<link rel="canonical" href="${ctx.siteUrl}${path}"><meta property="og:title" content="${full}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${og}"><meta property="og:type" content="website"><link rel="icon" href="/assets/claxon-branding.png">`}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="${L('/css/site.css')}">`;
-  const boot = html`<script>(function(){var d=document.documentElement;d.classList.add('js');var a='business';try{var h=location.hash.replace('#','');if(h==='individual'||h==='business')a=h;else a=sessionStorage.getItem('aud')||a}catch(e){}d.setAttribute('data-aud',a==='individual'?'b2c':'b2b')})()</script>`;
+<link rel="stylesheet" href="${L('/css/site.css')}">
+<script src="${L('/js/boot.js')}"></script>`;
   const tail = html`<script src="${L('/js/site.js')}" defer></script>`;
-  if (ctx.fragment) return html`${head}${boot}<div class="site ${bodyClass}${ctx.static ? ' static' : ''}">${inner}</div>${tail}`.s; // artifact main page: skeleton wraps it
-  return '<!doctype html>' + html`<html lang="en"><head>${head}</head><body class="${bodyClass}${ctx.static ? ' static' : ''}">${boot}${inner}${tail}</body></html>`.s;
+  if (ctx.fragment) return html`${head}<div class="site ${bodyClass}${ctx.static ? ' static' : ''}">${inner}</div>${tail}`.s; // artifact main page: skeleton wraps it
+  return '<!doctype html>' + html`<html lang="en"><head>${head}</head><body class="${bodyClass}${ctx.static ? ' static' : ''}">${inner}${tail}</body></html>`.s;
 }
 
 const card = (L, b, i) => html`<a class="feature big reveal" href="${L('/work/' + b.slug)}"><div class="feature-img"><img src="${L('/assets/mockups/' + b.images[0].src)}" width="${b.images[0].w}" height="${b.images[0].h}" alt="${b.name} brand mockup" loading="lazy"></div>

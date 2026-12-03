@@ -100,7 +100,7 @@
           var s = a[0], j = a[1];
           if (s === 201) { form.reset(); upd(); st.className = 'status ok'; st.textContent = 'Thank you. Your message has been received.'; }
           else if (s === 422 && j.errors) { Object.keys(j.errors).forEach(function (k) { var el = $('.err[data-for="' + k + '"]', form); if (el) el.textContent = j.errors[k]; }); }
-          else { st.className = 'status bad'; st.textContent = s === 429 ? 'Too many messages. Please try again later.' : 'Something went wrong. Please try again.'; }
+          else { st.className = 'status bad'; st.textContent = s === 429 ? 'Too many messages. Please try again later.' : 'The site could not save your message. Please use the WhatsApp button instead.'; }
         })
         .catch(function () { st.className = 'status bad'; st.textContent = 'Network error. Please try again.'; })
         .then(function () { if (btn) btn.disabled = false; });
