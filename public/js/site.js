@@ -55,16 +55,39 @@
   function show(el) { el.classList.add('in'); }
   if (reduce || !('IntersectionObserver' in window)) revealEls.forEach(show);
   else {
+    // Chrome never reports a fully clipped element as intersecting, and [data-reveal-img] starts fully clipped
+    // (clip-path), so images are watched through their parent box and revealed together with it.
+    var rvGroups = new Map();
     var io = new IntersectionObserver(function (entries) {
       var k = 0;
       entries.filter(function (e) { return e.isIntersecting; }).forEach(function (e) {
-        e.target.style.setProperty('--d', (Math.min(k++, 4) * 0.08) + 's');
-        show(e.target); io.unobserve(e.target);
+        (rvGroups.get(e.target) || []).forEach(function (el) { el.style.setProperty('--d', (Math.min(k++, 4) * 0.08) + 's'); show(el); });
+        io.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-    revealEls.forEach(function (el) { if (el.hasAttribute('data-now')) requestAnimationFrame(function () { requestAnimationFrame(function () { show(el); }); }); else io.observe(el); });
-    // safety net: if animation frames or observers are throttled (background tab), never leave the first screen hidden
-    setTimeout(function () { revealEls.forEach(function (el) { if (!el.classList.contains('in') && el.getBoundingClientRect().top < window.innerHeight) show(el); }); }, 2500);
+    revealEls.forEach(function (el) {
+      if (el.hasAttribute('data-now')) { requestAnimationFrame(function () { requestAnimationFrame(function () { show(el); }); }); return; }
+      var host = (el.hasAttribute('data-reveal-img') && el.parentElement) || el;
+      if (!rvGroups.has(host)) { rvGroups.set(host, []); io.observe(host); }
+      rvGroups.get(host).push(el);
+    });
+    // safety net that does not depend on observers or animation frames: whatever sits inside the viewport is
+    // revealed after load and while scrolling, so a throttled tab or an odd layout can never leave content hidden
+    // (names are prefixed rv: this file shares one function scope, and a plain onScroll once shadowed the header's)
+    var rvWaiting = revealEls.slice(), rvQueued = false;
+    var rvSettle = function () {
+      rvQueued = false;
+      rvWaiting = rvWaiting.filter(function (el) {
+        if (el.classList.contains('in')) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight * 0.94) { show(el); return false; }
+        return true;
+      });
+      if (!rvWaiting.length) window.removeEventListener('scroll', rvOnScroll);
+    };
+    var rvOnScroll = function () { if (!rvQueued) { rvQueued = true; requestAnimationFrame(rvSettle); } };
+    window.addEventListener('scroll', rvOnScroll, { passive: true });
+    setTimeout(rvSettle, 2500);
   }
 
   /* ---------- hero frames: gentle parallax (desktop only) ---------- */
@@ -113,17 +136,18 @@
   });
 
   /* ---------- lightbox: arrows, Escape, swipe, caption, focus kept inside and returned ---------- */
-  var lb = $('#lb'), shots = $$('[data-lb]');
-  if (lb && shots.length) {
+  (function () { // own function scope: a `var` here must never replace names the rest of the script uses (it once replaced show())
+    var lb = $('#lb'), shots = $$('[data-lb]');
+    if (!lb || !shots.length) return;
     var im = $('img', lb), cap = $('.cap', lb), cur = 0, from = null, btns = $$('button', lb);
-    var show = function () {
+    var showImage = function () {
       var s = shots[cur]; im.src = s.getAttribute('href'); im.alt = s.getAttribute('data-cap') || '';
       cap.textContent = (cur + 1) + ' / ' + shots.length + (s.getAttribute('data-cap') ? ' · ' + s.getAttribute('data-cap') : '');
       [1, -1].forEach(function (d) { var n = shots[(cur + d + shots.length) % shots.length]; if (n) (new Image()).src = n.getAttribute('href'); });
     };
-    var openAt = function (i, trigger) { cur = i; from = trigger; show(); lb.hidden = false; document.body.style.overflow = 'hidden'; $('.x', lb).focus(); };
+    var openAt = function (i, trigger) { cur = i; from = trigger; showImage(); lb.hidden = false; document.body.style.overflow = 'hidden'; $('.x', lb).focus(); };
     var close = function () { lb.hidden = true; document.body.style.overflow = ''; if (from) from.focus(); };
-    var step = function (d) { cur = (cur + d + shots.length) % shots.length; show(); };
+    var step = function (d) { cur = (cur + d + shots.length) % shots.length; showImage(); };
     shots.forEach(function (s, i) { s.addEventListener('click', function (e) { e.preventDefault(); openAt(i, s); }); });
     $('.x', lb).addEventListener('click', close); $('.p', lb).addEventListener('click', function () { step(-1); }); $('.n', lb).addEventListener('click', function () { step(1); });
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
@@ -135,7 +159,7 @@
     var tx = null;
     lb.addEventListener('touchstart', function (e) { tx = e.changedTouches[0].clientX; }, { passive: true });
     lb.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); }, { passive: true });
-  }
+  })();
 
   /* ---------- copy buttons (colours, phone, email) ---------- */
   function fallbackCopy(t) { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* blocked */ } document.body.removeChild(a); return ok; }
@@ -171,8 +195,9 @@
   window.addEventListener('hashchange', function () { var h = location.hash.replace('#', ''); if (h === 'individual' || h === 'business') setAud(h, false); });
 
   /* ---------- enquiry form: composes a WhatsApp message; "Send through the site" posts to /api/contact ---------- */
-  var form = $('#enquiry');
-  if (form) {
+  (function () { // own function scope, like the lightbox
+    var form = $('#enquiry');
+    if (!form) return;
     var st = $('.status', form), go = $('#wa-send'), val = function (id) { return ($('#' + id).value || '').trim(); };
     var compose = function () {
       var lines = [BASE, '', 'Name: ' + val('f-name')];
@@ -223,6 +248,6 @@
         .catch(function () { st.className = 'status bad'; st.textContent = 'Network error. Please try again, or use the WhatsApp button.'; })
         .then(function () { if (btn) btn.disabled = false; });
     });
-  }
+  })();
   setAud(aud(), false);
 })();

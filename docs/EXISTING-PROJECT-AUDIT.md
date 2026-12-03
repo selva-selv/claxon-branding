@@ -55,6 +55,6 @@ Hero composition and first-screen message; sector filters on Work and Brands; ho
 
 ## 8. Preserved vs replaced
 
-- **Preserved:** all 14 case studies, 25 logos, 104 images, every route and API, the enquiry flows, the audience switch, the tests (extended to 36).
+- **Preserved:** all 14 case studies, 25 logos, 104 images, every route and API, the enquiry flows, the audience switch, the tests (extended to 37).
 - **Replaced, on purpose:** the visual design (CSS, templates, client script) and the derived image files (`mockups/`, `thumbs/`, PNG logos) with WebP sets. The originals in `../dilli` were never touched, and `scripts/prepare-assets.py` rebuilds everything from them.
 - **Not invented:** case-study "challenge" and "approach" text, testimonials, social links and four of the services in the brief stay hidden until real content exists (flags in `src/content.js`).

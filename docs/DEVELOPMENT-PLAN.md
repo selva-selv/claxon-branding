@@ -7,7 +7,7 @@ Stack decision: keep Node.js and Express. A React and TypeScript rewrite was con
 - Premium redesign: new identity, hero composition, editorial project grid, filters, branded case-study pages, evidence-based services, studio philosophy and FAQ, enquiry form with every requested field, motion and page transitions with reduced-motion support.
 - Image pipeline: responsive WebP sets, captions for all 104 images, share images, favicon, JSON-LD.
 - Production: strict CSP, content-hashed assets, proxy-aware rate limit, inbox cap, graceful shutdown, `render.yaml`, environment settings.
-- 36 automated checks (`npm test`), browser checks of every page on desktop and a 375 px phone, a DOM accessibility audit, keyboard and lightbox checks.
+- 37 automated checks (`npm test`), browser checks of every page on desktop and a 375 px phone, a DOM accessibility audit, keyboard and lightbox checks.
 
 ## Not done / needs the owner
 

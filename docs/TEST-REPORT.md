@@ -1,8 +1,8 @@
 # Test report
 
-Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Browser checks used the Chromium-based browser pane of the desktop app, at 1440×900, 1280×720, 1024×768, 768×1024 and a 375×812 phone profile, against `npm start` on localhost. Nothing here was run against a deployed site, because the site is not deployed.
+Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Layout and interaction checks used the Chromium-based browser pane of the desktop app, at 1440×900, 1280×720, 1024×768, 768×1024 and a 375×812 phone profile, against `npm start` on localhost. Scrolling, reveal and header behaviour were checked in a real desktop Chrome window (about 120 frames per second), because the pane renders about 2 frames per second without focus and cannot judge them (bugs 11 to 13 below were all found that way). Nothing here was run against a deployed site, because the site is not deployed.
 
-## 1. Automated: `npm test`, 36 checks, all passing
+## 1. Automated: `npm test`, 37 checks, all passing
 
 | Group | What is checked |
 |---|---|
@@ -10,7 +10,7 @@ Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Browser ch
 | Pages | all 20 pages return 200 with no placeholder text; unique title and description, canonical, Open Graph, Twitter card and a share image that exists on every page; valid JSON-LD |
 | Assets and links | 333 distinct referenced files (images in every size, logos, CSS, JS) are all served and non-empty; all 20 distinct internal links and 26 in-page anchors across the pages resolve |
 | Security | CSP has no inline scripts, styles or handlers (JSON-LD data excepted); source, config, `.env`, data and `node_modules` cannot be downloaded; security headers; CSS/JS URLs are content-hashed and cached immutably |
-| Structure | each case study: h1 equals the name, one lightbox item per image, 3 related projects, alt text on every image, mockup note; filters have the right item and button counts; the contact form has every field; static export has only relative links |
+| Structure | each case study: h1 equals the name, one lightbox item per image, 3 related projects, alt text on every image, mockup note; filters have the right item and button counts; the contact form has every field; static export has only relative links; no `var` in `site.js` re-uses the name of one of its functions (that once replaced the reveal function and hid every case study) |
 | API | health, brands, brand by slug (every logo and image URL it returns resolves), sitemap, validation, honeypot, stored enquiry with every field, admin 401 and token, rate limit, bad JSON, 404s |
 | Production | proxy IP is ignored without a proxy and used per visitor on Render, `TRUST_PROXY`, inbox size cap, `DATA_DIR`, `RENDER_EXTERNAL_URL` fallback |
 
@@ -30,6 +30,9 @@ Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Browser ch
 | Business / individual switch: call-to-action labels, lead line, service order, WhatsApp message suffix, URL hash | pass |
 | Contact form: empty submit shows three inline errors; WhatsApp message carries every field; valid submit returns 201, shows the thank-you message, and the enquiry is stored with every field | pass |
 | Mobile: full-screen menu covers the screen, bottom contact bar | pass (after the fix below) |
+| Scroll reveals in real Chrome, scrolling to the bottom of each page on the local server | Dear Kozhii case study 30 of 30 elements revealed (10 of 10 gallery and related images), home 73 of 73, work 5 of 5, brands 30 of 30, services 56 of 56, studio 24 of 24, contact 4 of 4; nothing left hidden, no horizontal overflow. Real wheel scrolling on the case study also showed the overview, palette, wide image and image grid |
+| Header in real Chrome | plain at the top, solid and hidden while scrolling down, solid and visible while scrolling up (a check that exposed bug 13 before it was committed) |
+| Lightbox, work filters, contact form and business/individual switch, re-run in real Chrome after the fixes | pass: lightbox opens at 1 / 8 with caption, next and previous by key, Escape closes and returns focus; food filter shows 9 of 14, then all 14; empty form shows three errors and does not navigate; composed WhatsApp text carries the fields; "individual" sets the hash and the message suffix |
 | DOM accessibility audit (home, work, brands, services, studio, contact, case study): one h1, no heading skips, alt on every image, every link and button named, every form field labelled, no duplicate ids (target size was also checked on the home page, all at least 24 px) | no issues found |
 
 ## 3. Production mode (`npm start` with Render-style variables)
@@ -58,13 +61,18 @@ Canonical URL, share image, sitemap and robots use the Render address; the enqui
 8. The Cow Nest page showed the logo-sheet version reading "Cow next" next to artwork reading "Cow nest"; it now uses the logo card from the mockups.
 9. Nav text would have been unreadable over the light sage of Basil Town (spotted from the contrast numbers, then confirmed on screen); light brand colours now switch the header to dark text.
 10. Quick clicks on the filters logged `AbortError: Transition was skipped` as unhandled promise rejections (found by a console sweep of every page); the promises are now handled.
+11. On every case-study page no heading or image was ever revealed: a `var show` in the lightbox code replaced the reveal function `show()`. The pushed commits `45a312c` and `e4eb236` and the first preview carried this. Not caught by the automated tests or by the browser pane; found by opening the published preview in a real Chrome window. The lightbox and the form now run in their own function scopes, and a test fails if a `var` re-uses a function name in the script (it fails on the broken version).
+12. Project cards and gallery images stayed hidden on desktop however far one scrolled (home, work, brand pages, related projects). These images start fully clipped (`clip-path`), and Chrome's IntersectionObserver never reports a fully clipped element as visible. Found while verifying bug 11 in real Chrome, where a fresh observer reported `isIntersecting: false` for an image in the middle of the screen. Images are now watched through their parent box, and a scroll-based fallback reveals anything inside the viewport, so a failing observer can no longer leave content hidden.
+13. My first version of the fix for bug 12 reused the name `onScroll`, which silently replaced the header's scroll handler (the header never turned solid or hid). Caught by the next real-Chrome check, before anything was committed; the names are now prefixed `rv`, and the new scope test flags the old name.
+
+Lesson: a screenshot taken after forcing the revealed state (which I used earlier) proves the CSS, not the behaviour. Anything driven by scrolling has to be watched in a real browser while actually scrolling.
 
 ## 6. Not tested, and limits
 
 - **No Lighthouse, no axe-core scan, no screen reader.** The DOM audit and contrast checks are a partial substitute, not a score.
 - **Only one browser engine** (Chromium-based). Safari and Firefox were not tried; cross-document page transitions only run in browsers that support them and are skipped elsewhere.
 - **No real phone or tablet.** Phone and tablet results are emulated sizes; touch swipe in the lightbox is coded but was not exercised.
-- **Scroll reveals and animations were not watched live.** The browser pane reports the page as hidden, which pauses animation frames, so screenshots used a forced revealed state. The reveal code has a 2.5 second safety net for the first screen and shows everything without JavaScript or with reduced motion, but real scrolling was not observed. `prefers-reduced-motion` was not toggled in the browser.
+- **Scroll reveals were watched live in one browser only:** desktop-width Chrome, by scripted scrolling plus real wheel scrolling on one case study. Not watched on a phone, Safari or Firefox, and not frame by frame (the timing and easing of the animations were not measured). The browser pane is too slow (about 2 frames per second) to judge them. `prefers-reduced-motion` was not toggled in the browser; the CSS and script show everything at once in that mode, and also without JavaScript.
 - **Not deployed:** nothing was run on Render, so the live address, the first-deploy build and the free plan's sleep behaviour are unverified.
 - **Enquiries are only stored on the server's disk;** no email or chat delivery exists, so none was tested.
 - **Third-party fonts** load from Google Fonts; offline, the system fallbacks are used.

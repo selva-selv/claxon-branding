@@ -97,6 +97,20 @@ try {
   assert.deepEqual(broken, []); assert.ok(links.size >= 20, 'expected 20+ distinct internal links, got ' + links.size);
   ok(`${links.size} distinct internal links and ${anchors.size} in-page anchors across all pages all resolve`);
 
+  // site.js: a `var` must never reuse the name of one of the script's own top-level functions. A lightbox `var show` once replaced
+  // the reveal function `show()`, so every case-study page stayed invisible (reveals never completed).
+  const js = fs.readFileSync(PUB('js/site.js'), 'utf8');
+  const fnNames = [...js.matchAll(/^  function (\w+)\(/gm)].map((m) => m[1]);
+  const clashing = [...js.matchAll(/^ {2,4}var (\w+)/gm)].map((m) => m[1]).filter((n) => fnNames.includes(n));
+  assert.ok(fnNames.includes('show') && fnNames.length >= 6, 'expected to find the script\'s top-level functions'); assert.deepEqual(clashing, []);
+  // Reveal images start fully clipped (clip-path), and Chrome never reports a fully clipped element as intersecting, so an observer on
+  // the image itself never fires and project cards and gallery images stayed hidden on desktop. They must be watched through their parent.
+  const cssText = fs.readFileSync(PUB('css/site.css'), 'utf8');
+  if (/\.js \[data-reveal-img\]:not\(\.in\)\s*\{[^}]*clip-path:\s*inset\([^)]*100%/.test(cssText)) {
+    assert.ok(/hasAttribute\('data-reveal-img'\)\s*&&\s*el\.parentElement/.test(js), 'fully clipped reveal images must be observed through their parent box');
+  }
+  ok('site.js: no variable replaces one of its own functions, and fully clipped reveal images are watched through their parent (the two bugs that hid case-study content and project cards)');
+
   // Content-Security-Policy compatibility (a real browser blocks anything the policy forbids)
   const csp = (await get('/')).headers.get('content-security-policy');
   const dir = Object.fromEntries(csp.split(';').map((d) => d.trim().split(/\s+(.*)/s)));

@@ -8,7 +8,7 @@ Node.js + Express, server-rendered pages, plain CSS and JavaScript. One runtime 
 ```bash
 npm install
 npm start      # http://localhost:3000   (the PORT variable changes the port)
-npm test       # 36 automated checks; they start their own temporary servers
+npm test       # 37 automated checks; they start their own temporary servers
 npm run dev    # same site, restarts when server code changes
 ```
 
