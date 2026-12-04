@@ -119,6 +119,17 @@ export const SERVICES = [
 ];
 export const SERVICES_ON = SERVICES.filter((s) => s.confirmed);
 export const PROJECT_TYPES = SERVICES_ON.map((s) => s.name);
+// Catch-all option on the contact form for a need outside the list above. Kept out of PROJECT_TYPES/SERVICES_ON
+// (it is not a real service with its own page section), but accepted by the form and its validation.
+export const OTHER_SERVICE = 'Others';
+
+// "I am" on the contact form. Distinct from the site-wide business/individual switch (CTA, pricing order):
+// this is one enquiry's own answer, so it also offers a third option for whoever does not fit either category.
+export const AUDIENCES = [
+  ['business', 'A business'],
+  ['individual', 'An individual or home business'],
+  ['other', 'Other'],
+];
 
 export const CTA = {
   business: { primary: 'Build Your Brand', secondary: 'Book a Brand Consultation' },

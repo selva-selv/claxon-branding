@@ -1,5 +1,5 @@
 import {
-  BRANDS, WALL, SITE, CONTACT, WA_BASE, SERVICES_ON, PROJECT_TYPES, PROCESS, PHILOSOPHY, FAQ, ABOUT, CTA, BUDGETS, CONTACT_METHODS,
+  BRANDS, WALL, SITE, CONTACT, WA_BASE, SERVICES_ON, PROJECT_TYPES, OTHER_SERVICE, AUDIENCES, PROCESS, PHILOSOPHY, FAQ, ABOUT, CTA, BUDGETS, CONTACT_METHODS,
   SECTORS, sectorLabel, FEATURED, HERO_FRAMES, TICKER, STATS, TESTIMONIALS, SOCIALS, STORY, relatedTo, findBrand, findImage, logoTone,
 } from './content.js';
 
@@ -273,11 +273,11 @@ ${ctx.formKey ? html`<input type="hidden" name="access_key" value="${ctx.formKey
 <label>Your name<input id="f-name" name="name" autocomplete="name" required maxlength="100"><small class="err" data-for="name"></small></label>
 <label>Phone or WhatsApp number<input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"><small class="err" data-for="phone"></small></label>
 <label>Email (optional)<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200"><small class="err" data-for="email"></small></label>
-<label>I am<select id="f-aud" name="audience"><option value="business">A business</option><option value="individual">An individual or home business</option></select></label>
+<label>I am<select id="f-aud" name="audience">${AUDIENCES.map(([v, l]) => html`<option value="${v}">${l}</option>`)}</select></label>
 <label>Business name (optional)<input id="f-biz" name="business" maxlength="120"></label>
 <label>Preferred contact method<select id="f-via" name="via">${CONTACT_METHODS.map((m) => html`<option>${m}</option>`)}</select></label>
 <label>Budget range (optional)<select id="f-bud" name="budget"><option value="">Select…</option>${BUDGETS.map((m) => html`<option>${m}</option>`)}</select></label>
-<label>Service required<select id="f-svc" name="project"><option value="">Select…</option>${PROJECT_TYPES.map((p) => html`<option>${p}</option>`)}</select><small class="err" data-for="project"></small></label>
+<label>Service required<select id="f-svc" name="project"><option value="">Select…</option>${PROJECT_TYPES.map((p) => html`<option>${p}</option>`)}<option>${OTHER_SERVICE}</option></select><small class="err" data-for="project"></small></label>
 <label class="wide">Tell me about the project<textarea id="f-msg" name="message" rows="5" required maxlength="2000"></textarea><small class="err" data-for="message"></small></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="actions"><a id="wa-send" class="btn wa-go" href="${WA()}" target="_blank" rel="noopener">Open WhatsApp with this message ${ARROW}</a><button type="button" class="btn ghost" id="copy-msg">Copy message</button>${api ? html`<button class="btn ghost" type="submit">Send through the site</button>` : ''}</div>
