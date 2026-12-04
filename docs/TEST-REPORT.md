@@ -2,7 +2,17 @@
 
 Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Layout and interaction checks used the Chromium-based browser pane of the desktop app, at 1440×900, 1280×720, 1024×768, 768×1024 and a 375×812 phone profile, against `npm start` on localhost. Scrolling, reveal and header behaviour were checked in a real desktop Chrome window (about 120 frames per second), because the pane renders about 2 frames per second without focus and cannot judge them (bugs 11 to 13 below were all found that way). Nothing here was run against a deployed site, because the site is not deployed.
 
-## 1. Automated: `npm test`, 37 checks, all passing
+**Update, 3 December 2026 (later the same day).** The hosting target changed to GitHub Pages. The suite grew from
+37 to **45 checks and all 45 pass**; the eight new ones cover the static export and sub-path hosting and are listed
+in section 1. The Express app was re-run on localhost in this session: all 7 page routes, a case study, `sitemap.xml`,
+`robots.txt` and `/api/health` return 200, an unknown path returns 404, a valid enquiry returns 201 and an invalid one
+returns 422 with per-field messages — so the backend is intact. **No new browser session was run for this update**, so
+the layout, scroll-reveal and mobile results in sections 2 and 3 are the earlier ones and were not re-verified against
+the changed pages. The visible markup did not change apart from the contact page's wording and its missing submit
+button, but that is reasoning, not a measurement. The sub-path behaviour above was verified over real HTTP, not in a
+browser: no rendering, console or layout claim is made for the exported files, and nothing has been deployed.
+
+## 1. Automated: `npm test`, 45 checks, all passing
 
 | Group | What is checked |
 |---|---|
@@ -13,6 +23,8 @@ Run on 2026-12-03, macOS, Node 24.15 (the project needs 20 or newer). Layout and
 | Structure | each case study: h1 equals the name, one lightbox item per image, 3 related projects, alt text on every image, mockup note; filters have the right item and button counts; the contact form has every field; static export has only relative links; no `var` in `site.js` re-uses the name of one of its functions (that once replaced the reveal function and hid every case study) |
 | API | health, brands, brand by slug (every logo and image URL it returns resolves), sitemap, validation, honeypot, stored enquiry with every field, admin 401 and token, rate limit, bad JSON, 404s |
 | Production | proxy IP is ignored without a proxy and used per visitor on Render, `TRUST_PROXY`, inbox size cap, `DATA_DIR`, `RENDER_EXTERNAL_URL` fallback |
+| Static export (added 3 Dec) | the build runs and writes 21 pages (7 + 14 case studies), `.nojekyll`, `sitemap.xml`, `robots.txt` and every asset; every page is a complete HTML document; the 20 normal pages contain no root-relative URL and `404.html` contains only base-prefixed ones; canonical, Open Graph and sitemap entries resolve under `/claxon-branding/` and the share image files exist; the contact form keeps all 9 fields with no API endpoint, no submit button and no success claim, while `CONTACT_API=…` restores both |
+| Sub-path hosting (added 3 Dec) | the export is served from `/claxon-branding/` by a server that mimics GitHub Pages, and all 21 pages plus 353 distinct assets return 200 with a non-empty body; a deep URL (`/claxon-branding/work/basil-town`) returns the styled 404 page and every file that page references loads; a direct hit on `work.html` returns 200 (refresh works) |
 
 ## 2. Browser checks
 

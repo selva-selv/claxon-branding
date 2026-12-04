@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import http from 'node:http'; import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
 import { BRANDS, WALL, SERVICES, SERVICES_ON, PROJECT_TYPES, SECTORS, TESTIMONIALS, SOCIALS, contrast, logoTone } from '../src/content.js';
@@ -195,5 +196,118 @@ try {
     assert.match(await (await r2.get('/robots.txt')).text(), /Sitemap: https:\/\/claxon\.onrender\.com\/sitemap\.xml/);
     assert.match(await (await r2.get('/')).text(), /rel="canonical" href="https:\/\/claxon\.onrender\.com\/"/); ok('public URL falls back to RENDER_EXTERNAL_URL');
   }
+  // =============================== static export for GitHub Pages ===============================
+  // Pages cannot run Express, so the export has to stand on its own. Everything here is checked against the
+  // files the build actually writes, and then against a server that mimics a repository sub-path.
+  {
+    const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'claxon-dist-')); dirs.push(dist);
+    const SITE = 'https://selva-selv.github.io', BASE = '/claxon-branding/';
+    execFileSync(process.execPath, ['scripts/build-static.mjs'], {
+      cwd: ROOT, stdio: 'pipe', env: { ...process.env, OUT_DIR: dist, SITE_URL: SITE, BASE_PATH: BASE, CONTACT_API: '' },
+    });
+    const F = (f) => fs.readFileSync(path.join(dist, f), 'utf8');
+    const htmlFiles = fs.readdirSync(dist).filter((f) => f.endsWith('.html'));
+    assert.equal(htmlFiles.length, 21, 'expected 7 site pages + 14 case studies');
+    for (const b of BRANDS) assert.ok(htmlFiles.includes(`work-${b.slug}.html`), 'missing case study ' + b.slug);
+    for (const f of ['.nojekyll', 'sitemap.xml', 'robots.txt']) assert.ok(fs.statSync(path.join(dist, f)).size >= 0, 'missing ' + f);
+    assert.ok(fs.existsSync(path.join(dist, 'assets/logos')) && fs.existsSync(path.join(dist, 'css/site.css')) && fs.existsSync(path.join(dist, 'js/site.js')));
+    ok(`static export: ${htmlFiles.length} pages (14 case studies), .nojekyll, sitemap.xml, robots.txt and all assets written`);
+
+    // Every page must be a complete document. index.html was previously built as a fragment for the artifact
+    // preview, which a static host would have served as a headless, styleless page.
+    for (const f of htmlFiles) assert.match(F(f), /^<!doctype html><html lang="en"><head>/, f + ' is not a full document');
+    assert.match(F('index.html'), /<\/body><\/html>$/);
+    ok('every exported page is a complete HTML document (index.html included)');
+
+    // Normal pages link relatively, so the same files work at a sub-path, at a domain root and from file://.
+    for (const f of htmlFiles.filter((x) => x !== '404.html')) {
+      const t = F(f);
+      const rooted = [...t.matchAll(/(?:href|src|data-src)="(\/(?!\/)[^"]*)"/g)].map((m) => m[1]);
+      assert.deepEqual(rooted, [], `${f} has root-relative URLs that would break at a sub-path: ${rooted.slice(0, 3)}`);
+      for (const m of t.matchAll(/srcset="([^"]+)"/g)) for (const part of m[1].split(',')) assert.ok(!part.trim().startsWith('/'), f + ' has a root-relative srcset entry');
+    }
+    // 404.html is the exception and must be base-prefixed: Pages serves it for deep URLs such as
+    // /claxon-branding/work/basil-town, where a relative stylesheet link would resolve one level too low.
+    const nf = F('404.html');
+    for (const m of nf.matchAll(/(?:href|src)="(?!https?:|mailto:|tel:|#)([^"]+)"/g)) assert.ok(m[1].startsWith(BASE), `404.html link must start with ${BASE}: ${m[1]}`);
+    ok('links: 20 pages relative (sub-path safe), 404.html base-prefixed so deep URLs still load CSS, JS and navigation');
+
+    // Canonical, Open Graph and the sitemap must carry the public address including the repository sub-path.
+    for (const f of htmlFiles) {
+      const c = (F(f).match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+      assert.ok(c && c === `${SITE}${BASE}${f}`, `${f} canonical should be ${SITE}${BASE}${f}, got ${c}`);
+      const og = (F(f).match(/property="og:image" content="([^"]+)"/) || [])[1];
+      assert.ok(og && og.startsWith(`${SITE}${BASE}assets/og/`), f + ' og:image must be absolute under the sub-path');
+      assert.ok(fs.existsSync(path.join(dist, og.slice(`${SITE}${BASE}`.length))), f + ' og:image file missing: ' + og);
+    }
+    assert.match(F('sitemap.xml'), new RegExp(`<loc>${SITE}${BASE}work-sanfx\\.html</loc>`));
+    assert.match(F('robots.txt'), new RegExp(`Sitemap: ${SITE}${BASE}sitemap\\.xml`));
+    ok('SEO: canonical, Open Graph and sitemap entries all resolve to https://selva-selv.github.io/claxon-branding/…');
+
+    // Phase 8: a static host has no enquiry API, so the submit route must be absent rather than broken.
+    const contactHtml = F('contact.html');
+    assert.ok(!/data-api/.test(contactHtml), 'static contact form must not advertise an API endpoint');
+    assert.ok(!/Send through the site/.test(contactHtml), 'the server-send button must not appear without a backend');
+    assert.ok(/Open WhatsApp with this message/.test(contactHtml) && /id="copy-msg"/.test(contactHtml), 'WhatsApp and copy must still work');
+    for (const id of ['f-name', 'f-phone', 'f-email', 'f-aud', 'f-biz', 'f-via', 'f-bud', 'f-svc', 'f-msg']) assert.ok(contactHtml.includes(`id="${id}"`), 'static form lost field ' + id);
+    // Pressing Enter submits a form even with no submit button, so the script must refuse rather than post.
+    const siteJs = fs.readFileSync(path.join(dist, 'js/site.js'), 'utf8');
+    assert.ok(/var endpoint = form\.getAttribute\('data-api'\)/.test(siteJs) && /if \(!endpoint\)/.test(siteJs), 'submit handler must bail out when no endpoint is configured');
+    assert.ok(!/fetch\('\/api\/contact'/.test(siteJs), 'the hard-coded API path must be gone');
+    assert.ok(!/received|Thank you[^']*stored/i.test(contactHtml), 'the page must not claim an enquiry was received');
+    ok('contact form on static hosting: all 9 fields kept, WhatsApp and copy work, no API call, no fake success');
+
+    // With a backend address supplied, the same build wires the form up again.
+    const dist2 = fs.mkdtempSync(path.join(os.tmpdir(), 'claxon-dist2-')); dirs.push(dist2);
+    execFileSync(process.execPath, ['scripts/build-static.mjs'], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, OUT_DIR: dist2, CONTACT_API: 'https://api.example.com/contact' } });
+    const c2 = fs.readFileSync(path.join(dist2, 'contact.html'), 'utf8');
+    assert.match(c2, /data-api="https:\/\/api\.example\.com\/contact"/); assert.match(c2, /Send through the site/);
+    ok('CONTACT_API points the exported form at a separately hosted backend (ready for one, not pretending to have one)');
+
+    // Serve the export the way GitHub Pages does — under /claxon-branding/ — and fetch every page and asset.
+    const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
+    const srv = http.createServer((req, res) => {
+      const url = decodeURIComponent(req.url.split('?')[0]);
+      if (!url.startsWith(BASE)) { res.writeHead(404).end(); return; }       // outside the repository sub-path
+      const rel = url.slice(BASE.length) || 'index.html';
+      const file = path.join(dist, rel);
+      if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { // Pages' own 404 behaviour
+        res.writeHead(404, { 'content-type': 'text/html' }).end(fs.readFileSync(path.join(dist, '404.html')));
+        return;
+      }
+      res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
+    }).listen(0);
+    servers.push(srv);
+    const origin = `http://127.0.0.1:${srv.address().port}`;
+    const pageUrls = htmlFiles.map((f) => BASE + f);
+    const assets = new Set();
+    for (const f of htmlFiles) {
+      const t = F(f), dir = BASE; // every page sits directly in the sub-path, so relative URLs resolve against it
+      for (const m of t.matchAll(/(?:src|href|data-src)="(?!https?:|mailto:|tel:|#)([^"?]+)(?:\?[^"]*)?"/g)) assets.add(new URL(m[1], origin + dir).pathname);
+      for (const m of t.matchAll(/srcset="([^"]+)"/g)) for (const part of m[1].split(',')) assets.add(new URL(part.trim().split(/\s+/)[0], origin + dir).pathname);
+      for (const m of t.matchAll(/url\('([^']+)'\)/g)) assets.add(new URL(m[1], origin + dir).pathname);
+    }
+    const bad404 = [];
+    for (const u of [...pageUrls, ...assets]) {
+      const r = await fetch(origin + u);
+      if (r.status !== 200 || !(await r.arrayBuffer()).byteLength) bad404.push(`${u} → ${r.status}`);
+    }
+    assert.deepEqual(bad404.slice(0, 10), [], `${bad404.length} broken URLs under the sub-path`);
+    assert.ok(assets.size > 250, 'expected 250+ distinct assets under the sub-path, got ' + assets.size);
+    ok(`sub-path hosting: all ${pageUrls.length} pages and ${assets.size} assets load from ${BASE} with nothing broken`);
+
+    // A direct hit or refresh on a deep URL (an old Express-style /work/<slug> link) must still render a styled 404.
+    const deep = await fetch(`${origin}${BASE}work/basil-town`);
+    assert.equal(deep.status, 404);
+    const deepHtml = await deep.text();
+    assert.match(deepHtml, /wandered off/);
+    const deepAssets = [...deepHtml.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((m) => m[1]);
+    const deepBroken = [];
+    for (const u of deepAssets) if ((await fetch(origin + u)).status !== 200) deepBroken.push(u);
+    assert.deepEqual(deepBroken, [], 'the 404 page must load its own CSS, JS and navigation from a deep URL');
+    assert.equal((await fetch(`${origin}${BASE}work.html`)).status, 200); // refresh on a real page
+    ok('deep URLs and refresh: /claxon-branding/work/basil-town serves the styled 404 with working CSS, JS and links');
+  }
+
   console.log(`\nAll ${n} checks passed`);
 } finally { servers.forEach((s) => s.close()); dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })); }

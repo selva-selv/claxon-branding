@@ -58,3 +58,30 @@ Hero composition and first-screen message; sector filters on Work and Brands; ho
 - **Preserved:** all 14 case studies, 25 logos, 104 images, every route and API, the enquiry flows, the audience switch, the tests (extended to 37).
 - **Replaced, on purpose:** the visual design (CSS, templates, client script) and the derived image files (`mockups/`, `thumbs/`, PNG logos) with WebP sets. The originals in `../dilli` were never touched, and `scripts/prepare-assets.py` rebuilds everything from them.
 - **Not invented:** case-study "challenge" and "approach" text, testimonials, social links and four of the services in the brief stay hidden until real content exists (flags in `src/content.js`).
+
+---
+
+## 9. Second audit: hosting moved to GitHub Pages (3 December 2026)
+
+The brief changed from Render to **GitHub Pages only**. The repository was re-inspected against that target at
+`b3355e8`. The architecture needed no replacement — the Express app and the static export already shared one set
+of templates — but five things would have broken on Pages. All were measured, not assumed.
+
+| # | Severity | Issue | Fix |
+|---|---|---|---|
+| 1 | **Blocker** | `index.html` was exported as an HTML *fragment* (no `<!doctype>`, `<html>`, `<head>` or `<body>`). It was built that way for the Claude artifact preview, which supplies its own skeleton. Served by a static host, the home page would have arrived unstyled and headless. | Full documents are now the default; `ARTIFACT=1 npm run build` still produces the fragment for the preview. Every exported page is checked for a complete document. |
+| 2 | **Blocker** | The export had no `canonical`, Open Graph, Twitter or JSON-LD tags at all — that whole block was behind an `if (!static)`. Shared links would have had no title, description or image. | Those tags now render in both modes, as absolute URLs including the sub-path. Only the artifact fragment (no address configured) omits them. |
+| 3 | High | The enquiry form's submit handler posted to a hard-coded `/api/contact`. On Pages that resolves to `selva-selv.github.io/api/contact`, off the project path entirely. With no submit button rendered, pressing Enter in a field still triggers it — a form with no submit button still submits implicitly. | The endpoint comes from a `data-api` attribute. A static build has none, so the handler stops and points at WhatsApp. No request, no fake success. `CONTACT_API=…` wires it to a hosted backend. |
+| 4 | Medium | No `sitemap.xml`, `robots.txt` or `.nojekyll` in the export (the first two were Express routes). Without `.nojekyll`, Pages runs the output through Jekyll, which drops files beginning with an underscore. | All three are written by the build, against the public address. |
+| 5 | Medium | `404.html` used relative links. Pages serves it for deep URLs such as `/claxon-branding/work/basil-town` — the shape of every old Express-style link — where `css/site.css` resolves a level too low and the page arrives unstyled. | `404.html` alone is built with `/claxon-branding/`-prefixed links. Both halves of the rule are tested. |
+
+Also added: `apple-touch-icon` was missing from the export, the build takes `SITE_URL` / `BASE_PATH` / `OUT_DIR`,
+and `npm run build` now exists. Nothing was deleted: all 14 case studies, 25 logos, 104 images, every route and
+the whole API are unchanged, and `render.yaml` is kept dormant rather than removed.
+
+**Deployment limitation that cannot be fixed on Pages:** `POST /api/contact` needs a Node process. On Pages the
+form prepares a WhatsApp message instead, and says so. See `GITHUB-PAGES-DEPLOYMENT.md` section 3.
+
+**Still open, unchanged by this work:** the content decisions in section 6 above (third-party packaging visible in
+some Cow Nest mockups, the three unresolved spellings, the four unconfirmed services) and repository visibility,
+which GitHub Pages on a free account requires to be public.

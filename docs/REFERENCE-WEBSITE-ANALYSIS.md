@@ -2,6 +2,13 @@
 
 Prepared for the Claxon Branding website redesign. Live inspection carried out on 3 December 2026.
 
+**Re-checked 3 December 2026, later the same day**, when the hosting brief changed to GitHub Pages. Both sites
+still respond with HTTP 200 (Raga 168 KB, Studio Sorted 75 KB). Spot checks against the live HTML match what is
+recorded below: Raga loads Inter and Poppins from Google Fonts, carries two forms and ten direct contact links,
+and points at `portfolio.ragadesigners.com`; Studio Sorted is a Webflow site whose work tiles are rendered by
+script rather than present in the HTML. No new browser session was run, so nothing below has been changed or
+added — the findings are the original ones.
+
 **How to read this document.** Everything below comes from looking at the two live sites and measuring them in a browser. Where I did not observe something, it says not inspected. Anything a site says about itself (client counts, growth figures, awards, press, partnerships) is marked as their claim, unverified. All wording is mine; the only direct quotation in the whole file is one short headline in section 3.
 
 **At a glance**

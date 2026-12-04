@@ -233,11 +233,16 @@
       var bad = function () { if (fallbackCopy(t)) ok(); else { st.className = 'status bad'; st.textContent = 'Copy was blocked here. Use "Open WhatsApp with this message" instead.'; } };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, bad); else bad();
     });
-    form.addEventListener('submit', function (e) { // only exists in server mode
+    // data-api holds the enquiry endpoint. It is absent on a static export (GitHub Pages cannot run the
+    // Express API), so there is nothing to post to. Pressing Enter in a field still fires submit even with no
+    // submit button, hence the guard: point the visitor at WhatsApp rather than fire a request that cannot work.
+    var endpoint = form.getAttribute('data-api');
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!check()) { st.className = 'status bad'; st.textContent = 'Please fix the highlighted fields first.'; return; }
+      if (!endpoint) { st.className = 'status'; st.textContent = 'This page cannot send the message itself. Use “Open WhatsApp with this message”, or “Copy message” and email it to ' + form.getAttribute('data-email') + '.'; return; }
       var btn = $('button[type=submit]', form); if (btn) btn.disabled = true;
-      fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) })
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r.status, j]; }); })
         .then(function (a) {
           var s = a[0], j = a[1];

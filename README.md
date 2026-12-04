@@ -8,7 +8,8 @@ Node.js + Express, server-rendered pages, plain CSS and JavaScript. One runtime 
 ```bash
 npm install
 npm start      # http://localhost:3000   (the PORT variable changes the port)
-npm test       # 37 automated checks; they start their own temporary servers
+npm test       # 45 automated checks; they start their own temporary servers
+npm run build  # static export for GitHub Pages → dist-static/ (21 pages)
 npm run dev    # same site, restarts when server code changes
 ```
 
@@ -48,9 +49,28 @@ The form works two ways: **WhatsApp** (opens WhatsApp with the message ready; no
 
 No secret is ever sent to the browser. `.env` and `data/` are git-ignored.
 
-## Deploy on Render
+## Deploy on GitHub Pages
 
-`render.yaml` describes the service, so Render needs no manual settings: runtime Node, build `npm install`, start `npm start`, health check `/api/health`, `NODE_VERSION` 22, and a generated `ADMIN_TOKEN`.
+The site is published free at **https://selva-selv.github.io/claxon-branding/**. GitHub Pages cannot run Node, so
+`npm run build` pre-renders every page into `dist-static/` from the same templates the Express app uses — one
+website, two builds, no duplicate implementation. `dist-static/` is generated and not committed; the Actions
+runner builds it.
+
+1. Make the repository **public** (GitHub Pages is free only for public repositories on a free account).
+   Read `docs/GITHUB-PAGES-DEPLOYMENT.md` section 5 first — it lists what becomes visible.
+2. **Settings → Pages → Build and deployment → Source → "GitHub Actions"**. Do not pick "Deploy from a branch".
+3. Push to `dev` or `main` (commands below). `.github/workflows/deploy.yml` runs the tests, builds the export,
+   checks it is complete and deploys it. You can also start it by hand from the Actions tab.
+4. Verify the live address against the checklist in `docs/GITHUB-PAGES-DEPLOYMENT.md` section 6.
+
+**The enquiry form cannot submit on GitHub Pages**, because `POST /api/contact` needs a running server. The form
+keeps all its fields and validation and composes a WhatsApp message instead; the "Send through the site" button is
+not rendered and no success is ever claimed. Rebuild with `CONTACT_API=https://…/api/contact npm run build` to
+point it at a separately hosted copy of the API. Details: `docs/GITHUB-PAGES-DEPLOYMENT.md` section 3.
+
+## Deploy the Express app (optional, not currently used)
+
+Only needed if you want the contact API reachable. `render.yaml` describes the service, so Render needs no manual settings: runtime Node, build `npm install`, start `npm start`, health check `/api/health`, `NODE_VERSION` 22, and a generated `ADMIN_TOKEN`.
 
 1. Push the code to GitHub (commands below).
 2. In the Render dashboard, connect your GitHub account. A private repository must be shared with Render's GitHub app; a public one can be deployed without that.
@@ -68,7 +88,7 @@ Things to know about the free plan: the service sleeps after a period without tr
 cd ~/Desktop/claudecode/claxon-luxury
 git status
 git add -A
-git commit -m "Redesign Claxon Branding site and prepare it for Render"
+git commit -m "Publish the site on GitHub Pages: sub-path-safe static export, deploy workflow, 45 tests"
 git push origin dev          # never force-push
 ```
 
@@ -90,4 +110,4 @@ The repository currently has only `dev` (GitHub made it the default branch when 
 
 ## Documents
 
-`docs/REFERENCE-WEBSITE-ANALYSIS.md` (the two reference sites), `docs/EXISTING-PROJECT-AUDIT.md` (the project before the redesign), `docs/CLAXON-DESIGN-SYSTEM.md`, `docs/FIGMA-DESIGN-SYSTEM.md` (specification only, no Figma file exists), `docs/DEVELOPMENT-PLAN.md`.
+`docs/REFERENCE-WEBSITE-ANALYSIS.md` (the two reference sites), `docs/EXISTING-PROJECT-AUDIT.md` (the project before the redesign), `docs/CLAXON-DESIGN-SYSTEM.md`, `docs/FIGMA-DESIGN-SYSTEM.md` (specification only, no Figma file exists), `docs/DEVELOPMENT-PLAN.md`, `docs/GITHUB-PAGES-DEPLOYMENT.md` (hosting, the contact form limitation and the release steps), `docs/TEST-REPORT.md`.

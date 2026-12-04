@@ -1,0 +1,78 @@
+# Builds the static export and publishes it to GitHub Pages.
+#
+# Enable it once under Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# The site address and repository sub-path are read from the repository itself, so renaming the
+# repository or moving it to another account needs no edit here. No secrets are used: GITHUB_TOKEN
+# is issued to the job by Actions, and the permissions below are the minimum Pages requires.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    # `dev` is this repository's default branch today; `main` is included so publishing still works
+    # if the default branch is renamed or a release branch is added later.
+    branches: [main, dev]
+  workflow_dispatch: # lets you run a deployment by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deployment finish rather than cancelling it part-way; queue anything newer.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build static site
+        # base_path is "/<repo>/" for a project site and "/" for a <user>.github.io site.
+        run: node scripts/build-static.mjs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Check the export looks complete
+        # Fails loudly here rather than publishing a half-built site.
+        run: |
+          set -euo pipefail
+          pages=$(find dist-static -maxdepth 1 -name '*.html' | wc -l | tr -d ' ')
+          echo "HTML pages: $pages"
+          test "$pages" -eq 21 || { echo "::error::expected 21 HTML pages, found $pages"; exit 1; }
+          for f in index.html work.html brands.html services.html studio.html contact.html 404.html .nojekyll sitemap.xml robots.txt; do
+            test -s "dist-static/$f" || { echo "::error::missing or empty: $f"; exit 1; }
+          done
+          echo "Export looks complete."
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

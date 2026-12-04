@@ -15,13 +15,19 @@ const WA = (text = WA_BASE) => `https://wa.me/${CONTACT.whatsapp}?text=${encodeU
 const MOCK_NOTE = 'Signs, packs and scenes are design mockups.';
 const ARROW = raw('<svg class="arr" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
 
-// URL mapper: server mode keeps root paths; static mode (flat files, relative links) works from any host path.
-const mk = (ctx) => (p) => {
-  if (!ctx.static) return p;
-  if (p === '/') return 'index.html';
-  if (/^\/(assets|css|js)\//.test(p)) return p.slice(1);
-  return p.slice(1).replace(/\//g, '-') + '.html';
-};
+// URL mapper. Server mode keeps root paths. Static mode writes flat files and links to them relatively, so the
+// same export works at a repository subpath (…/claxon-branding/), at a custom domain root, and from file://.
+// ctx.base forces that prefix instead. Only 404.html needs it: GitHub Pages serves that one file for deep URLs
+// such as /claxon-branding/work/basil-town, where a relative link would resolve a level too low.
+export const staticFile = (p) => (p === '/' ? 'index.html'
+  : /^\/(assets|css|js)\//.test(p) ? p.slice(1)
+  : p.slice(1).replace(/\//g, '-') + '.html');
+// ctx.base is always the public prefix (used for canonical and Open Graph); ctx.absLinks decides whether the
+// page's own links carry it. Only 404.html sets absLinks.
+const mk = (ctx) => (p) => (ctx.static ? (ctx.absLinks ? ctx.base : '') + staticFile(p) : p);
+// Absolute URL for canonical, Open Graph and sitemap entries. Empty when no site address is configured
+// (the artifact fragment build), because a half-formed absolute URL is worse than none.
+const absUrl = (ctx, p) => (ctx.siteUrl ? ctx.siteUrl + (ctx.static ? (ctx.base || '/') + staticFile(p) : p) : '');
 
 const NAV = [['/work', 'Work'], ['/brands', 'Brands'], ['/services', 'Services'], ['/studio', 'Studio'], ['/contact', 'Contact']];
 const both = (b, c) => html`<span data-aud="b2b">${b}</span><span data-aud="b2c">${c}</span>`;
@@ -41,7 +47,7 @@ function layout(ctx, { title, desc, path = '/', body, bodyClass = '', image, ldj
   const L = mk(ctx);
   const V = (p) => (ctx.ver && !ctx.static ? `${L(p)}?v=${ctx.ver}` : L(p)); // content-hashed URL for CSS/JS
   const full = title === SITE.name ? `${SITE.name} — brand identity studio` : `${title} — ${SITE.name}`;
-  const og = `${ctx.siteUrl}${image || '/assets/og/og-home.jpg'}`;
+  const self = absUrl(ctx, path), og = absUrl(ctx, image || '/assets/og/og-home.jpg');
   const cur = (h) => path === h || (h === '/work' && path.startsWith('/work'));
   const inner = html`<a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav><a class="logo" href="${L('/')}" aria-label="${SITE.name} — home"><img src="${L('/assets/claxon-branding.webp')}" alt="${SITE.name}" width="1200" height="227"></a>
@@ -60,10 +66,11 @@ ${SOCIALS.length ? html`<ul class="foot-social">${SOCIALS.map((s) => html`<li><a
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><button class="x" aria-label="Close">×</button><button class="p" aria-label="Previous image">‹</button><figure><img alt=""><figcaption class="cap"></figcaption></figure><button class="n" aria-label="Next image">›</button></div>`;
   const head = html`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${ctx.static ? raw('<meta name="claude:viewport-fit-sides" content="cover">') : ''}
 <title>${full}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#0b0a0f">
-${ctx.static ? raw(`<link rel="icon" type="image/png" href="${L('/assets/favicon.png')}">`) : html`<link rel="canonical" href="${ctx.siteUrl}${path}"><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<meta property="og:site_name" content="${SITE.name}"><meta property="og:type" content="website"><meta property="og:url" content="${ctx.siteUrl}${path}"><meta property="og:title" content="${full}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${full}"><meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="${og}">
-${ldjson ? raw(`<script type="application/ld+json">${JSON.stringify(ldjson).replace(/</g, '\\u003c')}</script>`) : ''}`}
+<link rel="icon" type="image/png" href="${L('/assets/favicon.png')}"><link rel="apple-touch-icon" href="${L('/assets/apple-touch-icon.png')}">
+${self ? html`<link rel="canonical" href="${self}">
+<meta property="og:site_name" content="${SITE.name}"><meta property="og:type" content="website"><meta property="og:url" content="${self}"><meta property="og:title" content="${full}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${full}"><meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="${og}">` : ''}
+${ldjson && self ? raw(`<script type="application/ld+json">${JSON.stringify(ldjson).replace(/</g, '\\u003c')}</script>`) : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="${V('/css/site.css')}">
@@ -242,6 +249,11 @@ export const studio = (ctx) => {
 // ---- CONTACT ----
 export const contact = (ctx) => {
   const L = mk(ctx);
+  // Where "Send through the site" posts. Server mode uses this app's own API. A static export has no
+  // backend, so ctx.apiBase is '' and the whole server-send path (button, wording, script) disappears:
+  // the form still composes a WhatsApp message, and nothing ever pretends an enquiry was stored.
+  // Set CONTACT_API at build time to point a static export at a separately hosted copy of the API.
+  const api = ctx.apiBase === undefined ? '/api/contact' : ctx.apiBase;
   return layout(ctx, {
     title: 'Contact', path: '/contact', desc: `Start a brand project with ${SITE.name}. WhatsApp, phone, email or the project form.`,
     body: html`${pageHead('Contact', html`Start a <em>project</em>`, 'Tell me about your business and what you need.', audSwitch)}
@@ -250,8 +262,8 @@ export const contact = (ctx) => {
 <li><span>Phone</span><b class="sel">${CONTACT.phone}</b><button type="button" class="copy" data-copy="${CONTACT.phone}">Copy</button></li>
 <li><span>Email</span><b class="sel">${CONTACT.email}</b><button type="button" class="copy" data-copy="${CONTACT.email}">Copy</button></li>
 <li><span>Based in</span><b>${CONTACT.place}</b></li></ul>
-<p class="mute small" data-reveal>WhatsApp opens with your message ready to send; it is not sent for you. You can also send the form through this site.</p></div>
-<form id="enquiry" novalidate data-wa="${CONTACT.whatsapp}" data-base="${WA_BASE}" data-email="${CONTACT.email}" data-reveal>
+<p class="mute small" data-reveal>WhatsApp opens with your message ready to send; it is not sent for you.${api ? raw(' You can also send the form through this site.') : raw(' This published copy has no server behind it, so the form prepares your message for WhatsApp or the clipboard rather than submitting it.')}</p></div>
+<form id="enquiry" novalidate data-wa="${CONTACT.whatsapp}" data-base="${WA_BASE}" data-email="${CONTACT.email}"${api ? html` data-api="${api}"` : ""} data-reveal>
 <label>Your name<input id="f-name" name="name" autocomplete="name" required maxlength="100"><small class="err" data-for="name"></small></label>
 <label>Phone or WhatsApp number<input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"><small class="err" data-for="phone"></small></label>
 <label>Email (optional)<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200"><small class="err" data-for="email"></small></label>
@@ -262,8 +274,8 @@ export const contact = (ctx) => {
 <label>Service required<select id="f-svc" name="project"><option value="">Select…</option>${PROJECT_TYPES.map((p) => html`<option>${p}</option>`)}</select><small class="err" data-for="project"></small></label>
 <label class="wide">Tell me about the project<textarea id="f-msg" name="message" rows="5" required maxlength="2000"></textarea><small class="err" data-for="message"></small></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="actions"><a id="wa-send" class="btn wa-go" href="${WA()}" target="_blank" rel="noopener">Open WhatsApp with this message ${ARROW}</a><button type="button" class="btn ghost" id="copy-msg">Copy message</button>${ctx.static ? '' : html`<button class="btn ghost" type="submit">Send through the site</button>`}</div>
-<p class="status" role="status" aria-live="polite"></p><p class="mute small">Nothing is sent from this page until you press send in WhatsApp${ctx.static ? '' : ', or choose “Send through the site”'}.</p></form></div></section>`,
+<div class="actions"><a id="wa-send" class="btn wa-go" href="${WA()}" target="_blank" rel="noopener">Open WhatsApp with this message ${ARROW}</a><button type="button" class="btn ghost" id="copy-msg">Copy message</button>${api ? html`<button class="btn ghost" type="submit">Send through the site</button>` : ''}</div>
+<p class="status" role="status" aria-live="polite"></p><p class="mute small">Nothing is sent from this page until you press send in WhatsApp${api ? ', or choose “Send through the site”' : ''}.</p></form></div></section>`,
   });
 };
 
