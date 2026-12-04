@@ -199,14 +199,11 @@
     var form = $('#enquiry');
     if (!form) return;
     var st = $('.status', form), go = $('#wa-send'), val = function (id) { return ($('#' + id).value || '').trim(); };
-    // The select's own visible option text, lower-cased for "I am: ..." — reads whichever of business,
-    // individual or other the visitor picked without hard-coding a two-way ternary for a three-way field.
-    var label = function (id) { var o = $('#' + id); o = o && o.options[o.selectedIndex]; return o ? o.textContent.trim() : ''; };
     var compose = function () {
       var lines = [BASE, '', 'Name: ' + val('f-name')];
       if (val('f-phone')) lines.push('Phone: ' + val('f-phone'));
       if (val('f-email')) lines.push('Email: ' + val('f-email'));
-      lines.push('I am: ' + (function (t) { return t.charAt(0).toLowerCase() + t.slice(1); })(label('f-aud')));
+      lines.push('I am: ' + (val('f-aud') === 'individual' ? 'an individual or home business' : 'a business'));
       if (val('f-biz')) lines.push('Business name: ' + val('f-biz'));
       if (val('f-svc')) lines.push('I need: ' + val('f-svc'));
       if (val('f-bud')) lines.push('Budget: ' + val('f-bud'));

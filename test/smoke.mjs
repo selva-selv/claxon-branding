@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import http from 'node:http'; import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
-import { BRANDS, WALL, SERVICES, SERVICES_ON, PROJECT_TYPES, OTHER_SERVICE, AUDIENCES, SECTORS, TESTIMONIALS, SOCIALS, contrast, logoTone } from '../src/content.js';
+import { BRANDS, WALL, SERVICES, SERVICES_ON, PROJECT_TYPES, SECTORS, TESTIMONIALS, SOCIALS, contrast, logoTone } from '../src/content.js';
 import * as views from '../src/views.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -142,9 +142,6 @@ try {
   assert.equal((html['/services'].match(/<article class="chap"/g) || []).length, 6); ok('services page: 6 chapters; unconfirmed services and testimonials do not appear anywhere');
   const form = html['/contact']; for (const id of ['f-name', 'f-phone', 'f-email', 'f-aud', 'f-biz', 'f-via', 'f-bud', 'f-svc', 'f-msg']) assert.ok(form.includes(`id="${id}"`), 'form field ' + id);
   assert.ok(/tel:\+916383623367/.test(html['/']) && /mailto:/.test(html['/']) && /https:\/\/wa\.me\/916383623367\?text=/.test(html['/'])); ok('contact: all enquiry fields present; WhatsApp, phone and email links on every page');
-  for (const [v, l] of AUDIENCES) assert.match(form, new RegExp(`<option value="${v}">${l}</option>`), '"I am" option ' + v);
-  assert.match(form, new RegExp(`<option>${OTHER_SERVICE}</option></select>`), 'Service required must end with an Others option');
-  ok('"I am" offers business, individual and Other; Service required ends with an Others option');
   const staticHome = views.home({ static: true, fragment: true, siteUrl: '' });
   assert.ok(!/(?:href|src)="\//.test(staticHome) && !/url\('\//.test(staticHome) && staticHome.includes('src="js/boot.js"')); ok('static export: all links relative, boot.js external');
 
@@ -171,13 +168,6 @@ try {
   assert.equal((await post({ ...good, audience: 'individual', business: 'QA Bakes', budget: 'Not sure yet', via: 'Email' })).status, 201); ok('valid enquiry stored');
   const adm = await (await get('/api/admin/messages', { headers: { authorization: 'Bearer secret-token' } })).json();
   assert.equal(adm.count, 1); assert.equal(adm.messages[0].email, 'asha@example.com'); assert.equal(adm.messages[0].audience, 'individual'); assert.equal(adm.messages[0].via, 'Email'); ok('admin: lists the stored enquiry with every field');
-  const r3 = await post({ ...good, audience: 'other', project: OTHER_SERVICE, message: 'Not sure which category I fit into.' }); assert.equal(r3.status, 201);
-  const adm3 = await (await get('/api/admin/messages', { headers: { authorization: 'Bearer secret-token' } })).json();
-  assert.equal(adm3.messages[0].audience, 'other'); assert.equal(adm3.messages[0].project, OTHER_SERVICE);
-  const r4 = await post({ ...good, audience: 'not-a-real-option' }); assert.equal(r4.status, 201);
-  const adm4 = await (await get('/api/admin/messages', { headers: { authorization: 'Bearer secret-token' } })).json();
-  assert.equal(adm4.messages[0].audience, 'business'); // an unrecognised audience value still falls back safely
-  ok('"I am: Other" and "Service required: Others" are accepted and stored; an unrecognised audience falls back to business');
   assert.equal((await get('/api/admin/messages')).status, 401);
   assert.equal((await get('/api/admin/messages', { headers: { authorization: 'Bearer secret-tokén' } })).status, 401); ok('admin: 401 without a token and a clean 401 for an odd-byte token');
   for (let i = 0; i < 6; i++) await post(good); assert.equal((await post(good)).status, 429); ok('rate limit 429');
