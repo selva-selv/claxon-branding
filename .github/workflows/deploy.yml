@@ -58,9 +58,10 @@ jobs:
           pages=$(find dist-static -maxdepth 1 -name '*.html' | wc -l | tr -d ' ')
           echo "HTML pages: $pages"
           test "$pages" -eq 21 || { echo "::error::expected 21 HTML pages, found $pages"; exit 1; }
-          for f in index.html work.html brands.html services.html studio.html contact.html 404.html .nojekyll sitemap.xml robots.txt; do
+          for f in index.html work.html brands.html services.html studio.html contact.html 404.html sitemap.xml robots.txt; do
             test -s "dist-static/$f" || { echo "::error::missing or empty: $f"; exit 1; }
           done
+          test -e "dist-static/.nojekyll" || { echo "::error::missing: .nojekyll"; exit 1; } # deliberately empty
           echo "Export looks complete."
 
       - uses: actions/upload-pages-artifact@v3
