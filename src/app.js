@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { BRANDS, WALL, findBrand, PROJECT_TYPES, BUDGETS, CONTACT_METHODS } from './content.js';
+import { BRANDS, WALL, findBrand, PROJECT_TYPES, OTHER_SERVICE, AUDIENCES, BUDGETS, CONTACT_METHODS } from './content.js';
 import * as v from './views.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,14 +111,14 @@ export function createApp({ env = process.env, dataDir = env.DATA_DIR || path.jo
     const b = req.body || {};
     const s = (x, max) => (typeof x === 'string' ? x.trim().slice(0, max) : '');
     if (s(b.website, 200)) return res.status(201).json({ ok: true }); // honeypot: pretend success
-    const msg = { name: s(b.name, 100), phone: s(b.phone, 30), email: s(b.email, 200), audience: s(b.audience, 20) === 'individual' ? 'individual' : 'business', business: s(b.business, 120), budget: BUDGETS.includes(s(b.budget, 40)) ? s(b.budget, 40) : '', via: CONTACT_METHODS.includes(s(b.via, 20)) ? s(b.via, 20) : '', project: s(b.project, 60), message: s(b.message, 2000) };
+    const msg = { name: s(b.name, 100), phone: s(b.phone, 30), email: s(b.email, 200), audience: AUDIENCES.some(([v]) => v === s(b.audience, 20)) ? s(b.audience, 20) : 'business', business: s(b.business, 120), budget: BUDGETS.includes(s(b.budget, 40)) ? s(b.budget, 40) : '', via: CONTACT_METHODS.includes(s(b.via, 20)) ? s(b.via, 20) : '', project: s(b.project, 60), message: s(b.message, 2000) };
     const errors = {};
     if (!msg.name) errors.name = 'Please tell me your name.';
     const goodEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(msg.email);
     const goodPhone = msg.phone.replace(/\D/g, '').length >= 7;
     if (msg.email && !goodEmail) errors.email = 'Please enter a valid email.';
     if (!goodEmail && !goodPhone) errors.phone = 'Add a phone number or an email so I can reply.';
-    if (msg.project && !PROJECT_TYPES.includes(msg.project)) errors.project = 'Choose one of the options.';
+    if (msg.project && msg.project !== OTHER_SERVICE && !PROJECT_TYPES.includes(msg.project)) errors.project = 'Choose one of the options.';
     if (msg.message.length < 10) errors.message = 'Please write at least a sentence (10+ characters).';
     if (Object.keys(errors).length) return res.status(422).json({ error: 'validation', errors });
     if (limited(req.ip)) return res.status(429).json({ error: 'rate_limited' });
