@@ -246,7 +246,8 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r.status, j]; }); })
         .then(function (a) {
           var s = a[0], j = a[1];
-          if (s === 201) { form.reset(); setAud(aud(), false); upd(); st.className = 'status ok'; st.textContent = 'Thank you. Your message has been received.'; }
+          // This app's own API answers 201 {ok:true}; Web3Forms answers 200 {success:true}. Either counts as sent.
+          if ((s === 201 || s === 200) && j.success !== false) { form.reset(); setAud(aud(), false); upd(); st.className = 'status ok'; st.textContent = 'Thank you. Your message has been received.'; }
           else if (s === 422 && j.errors) { Object.keys(j.errors).forEach(function (k) { var el = $('.err[data-for="' + k + '"]', form); if (el) el.textContent = j.errors[k]; }); st.className = 'status bad'; st.textContent = 'Please fix the highlighted fields first.'; }
           else { st.className = 'status bad'; st.textContent = s === 429 ? 'Too many messages. Please try again later.' : 'The site could not save your message. Please use the WhatsApp button instead.'; }
         })

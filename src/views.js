@@ -252,8 +252,13 @@ export const contact = (ctx) => {
   // Where "Send through the site" posts. Server mode uses this app's own API. A static export has no
   // backend, so ctx.apiBase is '' and the whole server-send path (button, wording, script) disappears:
   // the form still composes a WhatsApp message, and nothing ever pretends an enquiry was stored.
-  // Set CONTACT_API at build time to point a static export at a separately hosted copy of the API.
-  const api = ctx.apiBase === undefined ? '/api/contact' : ctx.apiBase;
+  // ctx.formKey (set from WEB3FORMS_ACCESS_KEY at build time) points a static export at Web3Forms instead,
+  // which emails Dilli on every submission with no backend to host. CONTACT_API overrides either default,
+  // for a separately hosted copy of this app's own API.
+  // '/api/contact' is only the right default in server mode: a static build has no such route to fall back to.
+  const api = ctx.apiBase !== undefined ? ctx.apiBase
+    : ctx.static ? (ctx.formKey ? 'https://api.web3forms.com/submit' : '')
+    : '/api/contact';
   return layout(ctx, {
     title: 'Contact', path: '/contact', desc: `Start a brand project with ${SITE.name}. WhatsApp, phone, email or the project form.`,
     body: html`${pageHead('Contact', html`Start a <em>project</em>`, 'Tell me about your business and what you need.', audSwitch)}
@@ -264,6 +269,7 @@ export const contact = (ctx) => {
 <li><span>Based in</span><b>${CONTACT.place}</b></li></ul>
 <p class="mute small" data-reveal>WhatsApp opens with your message ready to send; it is not sent for you.${api ? raw(' You can also send the form through this site.') : raw(' This published copy has no server behind it, so the form prepares your message for WhatsApp or the clipboard rather than submitting it.')}</p></div>
 <form id="enquiry" novalidate data-wa="${CONTACT.whatsapp}" data-base="${WA_BASE}" data-email="${CONTACT.email}"${api ? html` data-api="${api}"` : ""} data-reveal>
+${ctx.formKey ? html`<input type="hidden" name="access_key" value="${ctx.formKey}"><input type="hidden" name="subject" value="New enquiry from the ${SITE.name} website"><input type="hidden" name="from_name" value="${SITE.name} website">` : ''}
 <label>Your name<input id="f-name" name="name" autocomplete="name" required maxlength="100"><small class="err" data-for="name"></small></label>
 <label>Phone or WhatsApp number<input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"><small class="err" data-for="phone"></small></label>
 <label>Email (optional)<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200"><small class="err" data-for="email"></small></label>

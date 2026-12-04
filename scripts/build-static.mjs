@@ -2,7 +2,8 @@
 //
 //   node scripts/build-static.mjs                 → dist-static/, linked for https://selva-selv.github.io/claxon-branding/
 //   SITE_URL=… BASE_PATH=/other/ node …           → a different host or repository name
-//   CONTACT_API=https://api.example.com/contact   → point the enquiry form at a separately hosted backend
+//   WEB3FORMS_ACCESS_KEY=…                       → wire the enquiry form to Web3Forms (emails you on every submission)
+//   CONTACT_API=https://api.example.com/contact   → point the enquiry form at a separately hosted backend instead
 //   ARTIFACT=1 node …                             → index.html as a fragment, for the Claude artifact preview
 //   OUT_DIR=/tmp/x node …                        → build somewhere else (the test suite uses this)
 //
@@ -18,10 +19,14 @@ const root = path.resolve(import.meta.dirname, '..');
 const out = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(root, 'dist-static');
 const siteUrl = (process.env.SITE_URL || 'https://selva-selv.github.io').replace(/\/$/, '');
 const base = `/${(process.env.BASE_PATH ?? '/claxon-branding/').replace(/^\/|\/$/g, '')}/`.replace('//', '/');
-// '' means "no backend": the enquiry form drops its submit path rather than posting into the void.
-const apiBase = process.env.CONTACT_API || '';
+// Left undefined when the variable is not set at all (not merely empty), so views.js can fall back to Web3Forms
+// when a key is supplied, and to "no backend" (the form drops its submit path rather than posting into the
+// void) when neither is. CONTACT_API='' (set but empty) is a deliberate "disable both" and must stay distinct
+// from "unset" — the test suite relies on being able to force that.
+const apiBase = 'CONTACT_API' in process.env ? process.env.CONTACT_API : undefined;
+const formKey = process.env.WEB3FORMS_ACCESS_KEY || undefined;
 
-const ctx = { static: true, siteUrl, base, apiBase };
+const ctx = { static: true, siteUrl, base, apiBase, formKey };
 const page = ctx;                      // normal pages link relatively
 const deep = { ...ctx, absLinks: true }; // 404.html links from the repository root
 
@@ -54,4 +59,4 @@ fs.cpSync(path.join(root, 'public'), out, { recursive: true });
 
 const files = fs.readdirSync(out, { recursive: true }).filter((f) => fs.statSync(path.join(out, f)).isFile());
 console.log(`${Object.keys(pages).length} pages, ${files.length} files → ${path.relative(root, out)}`);
-console.log(`  base ${base}   site ${siteUrl}   enquiry API ${apiBase || '(none: WhatsApp and copy only)'}`);
+console.log(`  base ${base}   site ${siteUrl}   enquiry API ${apiBase || (formKey ? 'Web3Forms' : '(none: WhatsApp and copy only)')}`);

@@ -46,10 +46,13 @@ jobs:
 
       - name: Build static site
         # base_path is "/<repo>/" for a project site and "/" for a <user>.github.io site.
+        # WEB3FORMS_ACCESS_KEY is optional: Settings → Secrets and variables → Actions → New repository secret.
+        # Unset, the enquiry form falls back to WhatsApp and copy only (no backend, no fake success).
         run: node scripts/build-static.mjs
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          WEB3FORMS_ACCESS_KEY: ${{ secrets.WEB3FORMS_ACCESS_KEY }}
 
       - name: Check the export looks complete
         # Fails loudly here rather than publishing a half-built site.

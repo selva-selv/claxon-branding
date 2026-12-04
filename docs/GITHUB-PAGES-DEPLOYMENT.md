@@ -44,32 +44,66 @@ Canonical, Open Graph and sitemap URLs are always absolute and always include th
 
 ## 3. The contact form limitation (important)
 
-**Enquiries submitted on the GitHub Pages site are not stored anywhere, because there is no server to store them.**
+**Without extra setup, enquiries submitted on the GitHub Pages site are not stored anywhere, because there is no
+server to store them.** Section 3.1 below wires up Web3Forms, a free service that removes that limitation by
+emailing Dilli on every submission — no backend to host.
 
-The form is not faked and not broken:
+The form is never faked and never silently broken:
 
 - All nine fields, validation and accessible error messages are exactly as on the Express site.
-- **Open WhatsApp with this message** composes the full enquiry and opens WhatsApp. This is the primary route and
-  it works on static hosting. Nothing is sent until you press send inside WhatsApp.
+- **Open WhatsApp with this message** composes the full enquiry and opens WhatsApp. This always works on static
+  hosting, with or without Web3Forms. Nothing is sent until you press send inside WhatsApp.
 - **Copy message** puts the same text on the clipboard to paste into an email.
-- The **Send through the site** button is *not rendered* on the static build, and the page says so in plain words.
-- Pressing Enter in a field cannot quietly post into the void: the submit handler has no endpoint, so it points
-  the visitor at WhatsApp instead. No success message is ever shown for something that was not sent.
+- The **Send through the site** button is rendered only when a submit endpoint exists (Web3Forms or
+  `CONTACT_API`); otherwise it is *not rendered* and the page says so in plain words.
+- Pressing Enter in a field cannot quietly post into the void: the submit handler has no endpoint unless one of
+  the two below is configured, so with neither set it points the visitor at WhatsApp instead. No success message
+  is ever shown for something that was not sent.
 
 The Express API (`POST /api/contact`, validation, honeypot, rate limit, `data/messages.jsonl`, the token-protected
-admin route) is fully intact and still tested. It simply is not reachable from Pages.
+admin route) is fully intact and still tested, independent of either option below. It simply is not reachable from
+Pages on its own.
 
-**To enable real form submission later**, host the Express app somewhere that runs Node and rebuild with the
-endpoint supplied:
+### 3.1 Get an email the moment someone submits (Web3Forms, recommended)
+
+[Web3Forms](https://web3forms.com) is free, has no submission limit on the free tier, needs no account — only an
+email address — and forwards every submission straight to that inbox.
+
+1. Go to **https://web3forms.com**, enter the email the enquiries should arrive at, and request an access key.
+   The key arrives in that inbox immediately; no sign-up or password is created.
+2. Add it to the repository as a secret so it never sits in a committed file:
+   **Settings → Secrets and variables → Actions → New repository secret** → name `WEB3FORMS_ACCESS_KEY`, value
+   the key from the email.
+3. Push (or re-run the `Deploy to GitHub Pages` workflow). The build step already reads this secret
+   (`.github/workflows/deploy.yml`) and passes it through automatically — no other change is needed.
+4. To build and check it locally first: `WEB3FORMS_ACCESS_KEY=<key> npm run build`, then open
+   `dist-static/contact.html` and confirm the **Send through the site** button is present.
+
+**On the key itself:** Web3Forms access keys are designed to be used from the browser, the same way a site's own
+public API key would be — the service's own spam and rate-limit protection sits in front of it, not secrecy
+around the key. Anyone who reads the page's HTML can see it. Keeping it in an Actions secret rather than
+hard-coding it in the workflow file is good hygiene (nothing sensitive sits in git history), not a security
+boundary — do not read "it's a secret" as "it's protected the way `ADMIN_TOKEN` is."
+
+Submissions arrive in your inbox with their own subject line ("New enquiry from the Claxon Branding website") and
+every field the form collects. They are not saved anywhere else — if you want them in `data/messages.jsonl` too
+(or need to see them in a browser later rather than only in email), that needs 3.2 as well, not instead.
+
+**Known gap:** the form's own honeypot field (`website`, hidden from real visitors) is enforced only by this
+project's own API — a Web3Forms submission skips that check and relies on Web3Forms' own spam filtering instead.
+
+### 3.2 Enable real form submission through this project's own API
+
+Host the Express app somewhere that runs Node, then rebuild with the endpoint supplied:
 
 ```bash
 CONTACT_API=https://your-api.example.com/api/contact npm run build
 ```
 
 That restores the submit button and wires the form to that address. The hosted API must send
-`Access-Control-Allow-Origin: https://selva-selv.github.io` for the browser to accept the response.
-A third-party form service would work the same way. No credentials belong in the frontend either way —
-`ADMIN_TOKEN` is read only by the server.
+`Access-Control-Allow-Origin: https://selva-selv.github.io` for the browser to accept the response. If both
+`CONTACT_API` and `WEB3FORMS_ACCESS_KEY` are set, `CONTACT_API` wins. No credentials belong in the frontend either
+way — `ADMIN_TOKEN` is read only by the server.
 
 ## 4. Publishing
 

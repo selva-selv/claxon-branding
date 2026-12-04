@@ -264,6 +264,13 @@ try {
     assert.match(c2, /data-api="https:\/\/api\.example\.com\/contact"/); assert.match(c2, /Send through the site/);
     ok('CONTACT_API points the exported form at a separately hosted backend (ready for one, not pretending to have one)');
 
+    // With only a Web3Forms key supplied (no backend of our own), the form posts there instead and emails Dilli.
+    const dist3 = fs.mkdtempSync(path.join(os.tmpdir(), 'claxon-dist3-')); dirs.push(dist3);
+    execFileSync(process.execPath, ['scripts/build-static.mjs'], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, OUT_DIR: dist3, CONTACT_API: undefined, WEB3FORMS_ACCESS_KEY: 'test-key-123' } });
+    const c3 = fs.readFileSync(path.join(dist3, 'contact.html'), 'utf8');
+    assert.match(c3, /data-api="https:\/\/api\.web3forms\.com\/submit"/); assert.match(c3, /name="access_key" value="test-key-123"/); assert.match(c3, /Send through the site/);
+    ok('WEB3FORMS_ACCESS_KEY wires the exported form to Web3Forms, with no backend of our own to host');
+
     // Serve the export the way GitHub Pages does — under /claxon-branding/ — and fetch every page and asset.
     const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
     const srv = http.createServer((req, res) => {

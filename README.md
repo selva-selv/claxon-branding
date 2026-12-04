@@ -63,10 +63,17 @@ runner builds it.
    checks it is complete and deploys it. You can also start it by hand from the Actions tab.
 4. Verify the live address against the checklist in `docs/GITHUB-PAGES-DEPLOYMENT.md` section 6.
 
-**The enquiry form cannot submit on GitHub Pages**, because `POST /api/contact` needs a running server. The form
-keeps all its fields and validation and composes a WhatsApp message instead; the "Send through the site" button is
-not rendered and no success is ever claimed. Rebuild with `CONTACT_API=https://…/api/contact npm run build` to
-point it at a separately hosted copy of the API. Details: `docs/GITHUB-PAGES-DEPLOYMENT.md` section 3.
+**Without extra setup, the enquiry form cannot submit on GitHub Pages**, because `POST /api/contact` needs a
+running server. The form keeps all its fields and validation and composes a WhatsApp message instead; the "Send
+through the site" button is not rendered and no success is ever claimed unless one of these is set up:
+
+- **Get an email per submission (recommended, free, no server):** get a free access key at
+  [web3forms.com](https://web3forms.com) and add it as the repository secret `WEB3FORMS_ACCESS_KEY`
+  (Settings → Secrets and variables → Actions). The next deploy wires the form to it automatically.
+- **Use this project's own API:** host `server.js` somewhere that runs Node, then rebuild with
+  `CONTACT_API=https://…/api/contact npm run build` to point the form at it.
+
+Details and trade-offs: `docs/GITHUB-PAGES-DEPLOYMENT.md` section 3.
 
 ## Deploy the Express app (optional, not currently used)
 
